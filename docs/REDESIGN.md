@@ -63,7 +63,36 @@ lab/scripts/verify.sh       # acceptance test
 docker compose -f lab/compose.yaml down        # stop (add -v to wipe the databases)
 ```
 
-Status: Phases 0 and 1 done. Services: Juice Shop (`10.66.20.10:3000`), file server
+### Attack graph (Phase 2)
+
+```bash
+uv venv --python 3.13 --managed-python .venv   # once: Homebrew Pythons here ship a broken XML module
+.venv/bin/python -m controller graph           # ~2.5 min; writes lab/out/attack_graph.json
+.venv/bin/python -m unittest discover -s tests # offline tests
+```
+
+Pipeline: credentialed inventory (exact versions via `docker exec`, credential-file audit
+with secrets redacted) → full-port nmap from the router → reachability **measured** from
+inside every host → NVD CVEs filtered to our exact product and version → FIRST EPSS →
+privilege graph → ranked paths and choke points.
+
+First live result (2026-12-08): attacker → Juice Shop (T1190) → file server via an
+OpenSSH 10.0p2 CVE that hits musl-based sshd without PAM (CVE-2026-123158, EPSS 0.896)
+→ stored `bankapp` credential (T1552.001) → bank DB. Path probability 0.726. Choke
+points: `lab-web`, `lab-files`.
+
+Caveats, stated rather than hidden:
+* Probabilities for weaknesses without a CVE (exposed insecure app, password SSH,
+  credential in a file) are **analyst priors**, labelled as such in the output.
+* EPSS is the probability of exploitation in the wild within 30 days, used here as a
+  likelihood weight, not as a per-attempt success rate.
+* "Takeover-class" means network vector with high confidentiality and integrity impact.
+  It is a proxy: it also admits some client-side bugs (ssh, scp).
+* NVD's own CPE matching both over-matches (platform-only entries) and under-matches
+  (versions with an update such as `p1`); `controller/vulns.py` re-filters every CVE
+  and is covered by tests on known boundaries (CVE-2024-6387, CVE-2022-3602).
+
+Status: Phases 0, 1 and 2 done. Services: Juice Shop (`10.66.20.10:3000`), file server
 (`10.66.30.10`, ssh 22 + share 8080), Postgres primary (`10.66.40.10`) streaming to a
 hot standby (`10.66.40.11`), 500 synthetic bank accounts. The whole lab idles at ~200 MB RAM.
 
