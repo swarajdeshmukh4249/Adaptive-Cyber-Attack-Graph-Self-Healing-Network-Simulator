@@ -119,6 +119,9 @@ def main() -> int:
     d.add_argument("--no-heal", action="store_true", help="baseline: detect but take no action")
     d.add_argument("--ask", action="store_true", help="require interactive human approval")
     d.add_argument("--soc-delay", type=float, default=3.0, help="auto-approval delay (s)")
+    e = sub.add_parser("evaluate", help="repeat healing-on vs healing-off episodes for stats")
+    e.add_argument("--trials", type=int, default=5, help="episodes per mode")
+    e.add_argument("--soc-delay", type=float, default=3.0)
     sub.add_parser("reset", help="restore the lab to a clean pre-incident state")
     args = ap.parse_args()
     if args.cmd == "campaign":
@@ -128,8 +131,12 @@ def main() -> int:
         return detect.train_and_report()
     if args.cmd == "defend":
         from . import heal
-        return heal.run_episode(heal=not args.no_heal, auto_approve=not args.ask,
-                                soc_delay=args.soc_delay)
+        inc = heal.run_episode(heal=not args.no_heal, auto_approve=not args.ask,
+                               soc_delay=args.soc_delay)
+        return 0 if inc.get("contained") or args.no_heal else 2
+    if args.cmd == "evaluate":
+        from . import evaluate
+        return evaluate.run(args.trials, args.soc_delay)
     if args.cmd == "reset":
         from . import respond
         print(respond.reset_lab())

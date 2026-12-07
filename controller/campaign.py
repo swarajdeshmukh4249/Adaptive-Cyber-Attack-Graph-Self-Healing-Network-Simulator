@@ -64,13 +64,14 @@ class Event:
 
 
 class Campaign:
-    def __init__(self, label: str) -> None:
+    def __init__(self, label: str, quiet: bool = False) -> None:
         hosts = {h.name: h for h in docker.lab_hosts()}
         if not hosts:
             raise SystemExit("no lab hosts running: docker compose -f lab/compose.yaml up -d --wait")
         self.h = hosts
         self.ip = {n: hh.ip for n, hh in hosts.items()}
         self.label = label
+        self.quiet = quiet
         self.n = 0
         self.events: List[Event] = []
 
@@ -88,9 +89,10 @@ class Campaign:
         ev = Event(self.n, self.label, technique, TECH.get(technique, technique),
                    src, dst, self.ip.get(dst, ""), port, action, started, _now(), ok, detail)
         self.events.append(ev)
-        flag = "ok " if ok else "FAIL"
-        print(f"  [{flag}] step {self.n:<2} {technique:<10} {src} -> {dst}:{port}  {action}"
-              + (f"  {detail}" if detail else ""))
+        if not self.quiet:
+            flag = "ok " if ok else "FAIL"
+            print(f"  [{flag}] step {self.n:<2} {technique:<10} {src} -> {dst}:{port}  {action}"
+                  + (f"  {detail}" if detail else ""))
         time.sleep(1.0)  # spacing so the sensor timeline has resolution
         return ok
 
@@ -191,7 +193,8 @@ class Campaign:
 
     # ------------------------------------------------------------------ orchestration
     def run_attack(self) -> None:
-        print(f"ATTACK campaign ({self.label})")
+        if not self.quiet:
+            print(f"ATTACK campaign ({self.label})")
         self.recon()
         if self.exploit_web():
             if self.pivot_ssh():
@@ -199,7 +202,8 @@ class Campaign:
                 self.exfil_db()
 
     def run_benign(self, rounds: int = 4) -> None:
-        print(f"BENIGN campaign ({self.label}), {rounds} rounds")
+        if not self.quiet:
+            print(f"BENIGN campaign ({self.label}), {rounds} rounds")
         for _ in range(rounds):
             self.benign_browse()
             self.benign_admin()
@@ -223,8 +227,8 @@ def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
-def run(mode: str) -> int:
-    c = Campaign(label=mode)
+def run(mode: str, quiet: bool = False) -> int:
+    c = Campaign(label=mode, quiet=quiet)
     if mode == "attack":
         c.run_attack()
     elif mode == "benign":
@@ -233,5 +237,6 @@ def run(mode: str) -> int:
         raise SystemExit(f"unknown mode: {mode}")
     log = c.save(mode)
     ok = sum(1 for e in c.events if e.ok)
-    print(f"\n{len(c.events)} steps, {ok} succeeded -> {log}")
+    if not quiet:
+        print(f"\n{len(c.events)} steps, {ok} succeeded -> {log}")
     return 0

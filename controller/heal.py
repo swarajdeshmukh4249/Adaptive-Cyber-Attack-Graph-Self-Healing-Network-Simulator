@@ -35,16 +35,17 @@ def _chokepoints() -> list:
     return ag.get("chokepoints", [])
 
 
-def run_episode(heal: bool = True, auto_approve: bool = True, soc_delay: float = 3.0) -> int:
+def run_episode(heal: bool = True, auto_approve: bool = True, soc_delay: float = 3.0,
+                verbose: bool = True) -> dict:
     if not (OUT / "detector.joblib").exists():
-        print("no trained model: run lab/scripts/capture.sh then `controller detect` first")
-        return 1
+        raise SystemExit("no trained model: run lab/scripts/capture.sh then `controller detect` first")
 
     timeline = []
 
     def mark(event, **kw):
         timeline.append({"t": _iso(_now()), "event": event, **kw})
-        print(f"  {timeline[-1]['t']}  {event}  " + " ".join(f"{k}={v}" for k, v in kw.items()))
+        if verbose:
+            print(f"  {timeline[-1]['t']}  {event}  " + " ".join(f"{k}={v}" for k, v in kw.items()))
 
     print(f"=== self-healing episode (heal={heal}) ===")
     subprocess.run(["sh", SENSOR, "start"], capture_output=True, text=True)
@@ -52,7 +53,7 @@ def run_episode(heal: bool = True, auto_approve: bool = True, soc_delay: float =
 
     attack_start = _now()
     mark("attack_started")
-    campaign.run("attack")
+    campaign.run("attack", quiet=not verbose)
     subprocess.run(["sh", SENSOR, "stop"], capture_output=True, text=True)
 
     # --- detection (from the independent sensor capture) ---
@@ -76,25 +77,32 @@ def run_episode(heal: bool = True, auto_approve: bool = True, soc_delay: float =
     if not heal:
         baseline = respond.verify_contained()  # with no action, this reaches the DB
         incident["baseline_reached_db"] = baseline["reached_db"]
+        incident["retained_access"] = baseline["reached_db"]
+        incident["contained"] = not baseline["reached_db"]
         mark("baseline_no_response", attacker_reached_db=baseline["reached_db"])
         _save(incident)
-        return 0
+        return incident
 
     if not attack_hits:
         mark("nothing_to_heal")
+        incident["contained"] = False
+        incident["retained_access"] = True
         _save(incident)
-        return 0
+        return incident
 
     # --- decide: quarantine the attack-graph choke points on the detected path ---
     targets = _chokepoints() or sorted({h["resp"] for h in attack_hits})
     mark("response_planned", quarantine=targets, failover="lab-db -> lab-db-replica")
 
     gate = respond.approve(f"quarantine {targets} + DB failover", auto_approve, soc_delay)
+    incident["approval_wait_s"] = gate["wait_s"]
     mark("approval", **gate)
     if not gate["approved"]:
         mark("response_declined")
+        incident["contained"] = False
+        incident["retained_access"] = True
         _save(incident)
-        return 0
+        return incident
 
     response_start = _now()
     for host in targets:
@@ -118,12 +126,14 @@ def run_episode(heal: bool = True, auto_approve: bool = True, soc_delay: float =
     incident["actions"].append(v)
     contained = v["ok"]
     incident["contained"] = contained
+    incident["retained_access"] = v["reached_db"]
     mark("verified", contained=contained, reached_db=v["reached_db"])
 
     _save(incident)
-    print(f"\n{'CONTAINED' if contained else 'NOT CONTAINED'}  "
-          f"MTTD={incident['mttd_s']}s  MTTR={incident['mttr_s']}s")
-    return 0 if contained else 2
+    if verbose:
+        print(f"\n{'CONTAINED' if contained else 'NOT CONTAINED'}  "
+              f"MTTD={incident['mttd_s']}s  MTTR={incident['mttr_s']}s")
+    return incident
 
 
 def _save(incident: dict) -> None:
