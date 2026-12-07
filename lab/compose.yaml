@@ -1,0 +1,75 @@
+# Live lab, Phase 0: routed zone fabric with placeholder hosts.
+# Up:      docker compose -f lab/compose.yaml up -d --build && lab/scripts/netinit.sh
+# Verify:  lab/scripts/verify.sh
+name: cyberlab
+
+# No masquerading: lab hosts have no path to the internet or your home LAN.
+x-zone: &zone
+  driver: bridge
+  driver_opts:
+    com.docker.network.bridge.enable_ip_masquerade: "false"
+
+networks:
+  attacker:
+    <<: *zone
+    ipam: { config: [ { subnet: 10.66.10.0/24, gateway: 10.66.10.1 } ] }
+  dmz:
+    <<: *zone
+    ipam: { config: [ { subnet: 10.66.20.0/24, gateway: 10.66.20.1 } ] }
+  internal:
+    <<: *zone
+    ipam: { config: [ { subnet: 10.66.30.0/24, gateway: 10.66.30.1 } ] }
+  secure:
+    <<: *zone
+    ipam: { config: [ { subnet: 10.66.40.0/24, gateway: 10.66.40.1 } ] }
+
+# Hosts share one image, built once by the attacker service (parallel builds
+# of the same tag race and time out).
+x-host: &host
+  image: cyberlab/host
+  pull_policy: never
+  restart: unless-stopped
+
+services:
+  router:
+    build: images/router
+    image: cyberlab/router
+    container_name: lab-router
+    restart: unless-stopped
+    cap_add: [ NET_ADMIN, NET_RAW ]
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    networks:
+      attacker: { ipv4_address: 10.66.10.254 }
+      dmz:      { ipv4_address: 10.66.20.254 }
+      internal: { ipv4_address: 10.66.30.254 }
+      secure:   { ipv4_address: 10.66.40.254 }
+
+  attacker:
+    <<: *host
+    build: images/host
+    pull_policy: build
+    container_name: lab-attacker
+    labels: { lab.zone: attacker, lab.gateway: 10.66.10.254 }
+    networks: { attacker: { ipv4_address: 10.66.10.10 } }
+
+  web:
+    <<: *host
+    container_name: lab-web
+    environment: { LISTEN: "80 2222" }
+    labels: { lab.zone: dmz, lab.gateway: 10.66.20.254 }
+    networks: { dmz: { ipv4_address: 10.66.20.10 } }
+
+  files:
+    <<: *host
+    container_name: lab-files
+    environment: { LISTEN: "22 8080 445" }
+    labels: { lab.zone: internal, lab.gateway: 10.66.30.254 }
+    networks: { internal: { ipv4_address: 10.66.30.10 } }
+
+  db:
+    <<: *host
+    container_name: lab-db
+    environment: { LISTEN: "5432 22" }
+    labels: { lab.zone: secure, lab.gateway: 10.66.40.254 }
+    networks: { secure: { ipv4_address: 10.66.40.10 } }

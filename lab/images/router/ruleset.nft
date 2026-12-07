@@ -1,0 +1,49 @@
+#!/usr/sbin/nft -f
+# Zone policy for the lab. Rules match on subnets, not interface names,
+# because Docker does not guarantee the order of a container's interfaces.
+
+flush ruleset
+
+define ATTACKER = 10.66.10.0/24
+define DMZ      = 10.66.20.0/24
+define INTERNAL = 10.66.30.0/24
+define SECURE   = 10.66.40.0/24
+
+table inet lab {
+    counter quarantined {}
+    counter att_to_dmz {}
+    counter dmz_to_int {}
+    counter int_to_sec {}
+    counter denied {}
+
+    # Containment primitive: any address in this set is cut off in both
+    # directions, including sessions that are already established.
+    set quarantine {
+        type ipv4_addr
+        flags interval
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+
+        ip saddr @quarantine counter name quarantined drop
+        ip daddr @quarantine counter name quarantined drop
+
+        ct state established,related accept
+        ct state invalid drop
+
+        ip saddr $ATTACKER ip daddr $DMZ counter name att_to_dmz accept
+        ip saddr $DMZ ip daddr $INTERNAL tcp dport { 22, 8080 } counter name dmz_to_int accept
+        ip saddr $INTERNAL ip daddr $SECURE tcp dport 5432 counter name int_to_sec accept
+
+        counter name denied drop
+    }
+
+    # Nothing may talk to the router itself except ICMP for diagnostics.
+    chain input {
+        type filter hook input priority filter; policy drop;
+        ct state established,related accept
+        iif lo accept
+        icmp type echo-request accept
+    }
+}
