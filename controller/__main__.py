@@ -115,12 +115,25 @@ def main() -> int:
     c = sub.add_parser("campaign", help="run a labelled attack or benign campaign against the lab")
     c.add_argument("mode", choices=["attack", "benign"])
     sub.add_parser("detect", help="label captured flows and train/evaluate the detector")
+    d = sub.add_parser("defend", help="run one closed-loop self-healing episode")
+    d.add_argument("--no-heal", action="store_true", help="baseline: detect but take no action")
+    d.add_argument("--ask", action="store_true", help="require interactive human approval")
+    d.add_argument("--soc-delay", type=float, default=3.0, help="auto-approval delay (s)")
+    sub.add_parser("reset", help="restore the lab to a clean pre-incident state")
     args = ap.parse_args()
     if args.cmd == "campaign":
         return campaign.run(args.mode)
     if args.cmd == "detect":
         from . import detect
         return detect.train_and_report()
+    if args.cmd == "defend":
+        from . import heal
+        return heal.run_episode(heal=not args.no_heal, auto_approve=not args.ask,
+                                soc_delay=args.soc_delay)
+    if args.cmd == "reset":
+        from . import respond
+        print(respond.reset_lab())
+        return 0
     return {"graph": cmd_graph}[args.cmd](args)
 
 

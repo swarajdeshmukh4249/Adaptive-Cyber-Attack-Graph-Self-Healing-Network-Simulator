@@ -98,6 +98,40 @@ def build_dataset() -> Tuple[list, list, list]:
     return X, y, rows
 
 
+def classify_capture() -> List[dict]:
+    """Load the saved model and classify the flows in the current capture.
+
+    Returns one row per flow predicted malicious, with the hosts, port and the
+    time the flow ended (used as the detection timestamp).
+    """
+    import joblib
+    import numpy as np
+    bundle = joblib.load(OUT / "detector.joblib")
+    clf = bundle["model"]
+    _, ip_zone = _host_meta()
+    meta, _ = _host_meta()
+    ip_service = meta["ip_service"]
+    ip_host = _ip_host()
+    flows = parse_pcap(str(OUT / "capture.pcap"))
+    if not flows:
+        return []
+    X = np.array([featurize(f, ip_zone, ip_service) for f in flows], float)
+    pred = clf.predict(X)
+    hits = []
+    for fl, p in zip(flows, pred):
+        if int(p) == 1:
+            hits.append({"orig": ip_host.get(fl.orig_ip, fl.orig_ip),
+                         "resp": ip_host.get(fl.resp_ip, fl.resp_ip),
+                         "resp_port": fl.resp_port, "end": fl.end,
+                         "resp_bytes": fl.resp_bytes})
+    return hits
+
+
+def _ip_host() -> Dict[str, str]:
+    ag = json.loads((OUT / "attack_graph.json").read_text())
+    return {h["ip"]: h["name"] for h in ag["hosts"]}
+
+
 def train_and_report() -> int:
     import numpy as np
     from sklearn.ensemble import RandomForestClassifier
@@ -126,6 +160,8 @@ def train_and_report() -> int:
     print(cm)
 
     clf.fit(Xa, ya)
+    import joblib
+    joblib.dump({"model": clf, "features": FEATURES}, OUT / "detector.joblib")
     imp = sorted(zip(FEATURES, clf.feature_importances_), key=lambda t: -t[1])
     print("\ntop features:")
     for name, w in imp[:8]:

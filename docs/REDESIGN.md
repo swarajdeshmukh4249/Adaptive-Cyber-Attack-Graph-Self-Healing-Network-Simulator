@@ -156,8 +156,41 @@ report query) after a first pass scored a suspicious 1.000 by leaking on the por
 only. Cross-dataset validation (UNSW-NB15 / CIC-IDS) and host-level (Falco) telemetry
 are the stated next validation steps, not yet done.
 
-Status: Phases 0, 1, 2 and 3 done; Phase 4 core done (network detector); cross-dataset
-and host-sensor validation open. Services: Juice Shop (`10.66.20.10:3000`), file server
+### Self-healing (Phase 5)
+
+```bash
+.venv/bin/python -m controller defend            # one closed-loop healing episode
+.venv/bin/python -m controller defend --no-heal  # baseline: detect but don't act
+.venv/bin/python -m controller defend --ask      # require interactive human approval
+.venv/bin/python -m controller reset             # restore the lab to a clean state
+```
+
+Real actions on the live lab (`controller/respond.py`), not a model of them:
+quarantine a host in the router's nftables set (cuts established sessions too);
+redeploy its container clean and re-apply its route; promote the hot standby so the
+DB survives losing the primary's host. A human-in-the-loop `approve()` gate runs
+before any action (`--ask` for an interactive prompt; otherwise auto-approve after a
+stated SOC delay, which is recorded).
+
+`controller/heal.py` runs the loop: sensor on → attack → detect from the independent
+capture → quarantine the **attack-graph choke points** (`lab-web`, `lab-files`) →
+fail the DB over → redeploy clean → verify by re-attacking → write
+`lab/out/incident_*.json` with MTTD/MTTR.
+
+First live episodes (2026-12-08):
+* **baseline (`--no-heal`)**: attack detected in 2.15 s, but with no response the
+  attacker reads all 500 bank rows.
+* **healing**: detected in 2.33 s; after a 3 s approval the choke points were cut,
+  the DB failed over to the standby (writable, 500 rows intact) and both hosts were
+  rebuilt; **recovery complete ~8–9 s after detection**; the verification re-attack
+  then failed at the web step — **contained, DB not reached**.
+
+MTTR is detection→response-complete (the attacker is cut at quarantine); the
+re-attack is confirmation, not counted. The one benign false positive from Phase 4
+is the real cost this buys protection at.
+
+Status: Phases 0–5 done. Open: Phase 6 (repeat for stats + availability), Phase 7
+(dashboard on live data), and the Phase 4 cross-dataset / host-sensor validation. Services: Juice Shop (`10.66.20.10:3000`), file server
 (`10.66.30.10`, ssh 22 + share 8080), Postgres primary (`10.66.40.10`) streaming to a
 hot standby (`10.66.40.11`), 500 synthetic bank accounts. The whole lab idles at ~200 MB RAM.
 
