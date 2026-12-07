@@ -92,7 +92,35 @@ Caveats, stated rather than hidden:
   (versions with an update such as `p1`); `controller/vulns.py` re-filters every CVE
   and is covered by tests on known boundaries (CVE-2024-6387, CVE-2022-3602).
 
-Status: Phases 0, 1 and 2 done. Services: Juice Shop (`10.66.20.10:3000`), file server
+### Campaigns (Phase 3)
+
+```bash
+docker build -t cyberlab/redteam lab/images/redteam
+.venv/bin/python -m controller campaign attack   # the graph's path, entry -> DB
+.venv/bin/python -m controller campaign benign   # look-alike normal activity
+```
+
+A scripted runner (chosen over MITRE Caldera: Caldera is a heavy from-source build
+whose agents need a heavier target image than our Alpine hosts). Each step runs from
+inside the network namespace of the host that would really perform it, so traffic
+crosses the zone router exactly as a genuine action would. Steps, all verified live:
+
+| # | Technique | From → to | Real action |
+|---|---|---|---|
+| 1 | T1046 | attacker → web | nmap port scan |
+| 2 | T1190 | attacker → web | Juice Shop login auth-bypass → auth token |
+| 3 | T1078 | web → files | SSH login as `ops` |
+| 4 | T1552.001 | web → files | read the stored `.pgpass` credential |
+| 5 | T1005 | files → db | use it to read all 500 bank rows |
+
+Output: `lab/out/campaign_<mode>_<ts>.jsonl` (+ a `_latest` pointer), one JSON object
+per step with label, technique, src/dst, port, start/end timestamps, success and a
+secret-free detail. This is the **ground-truth label source** for the Phase 4 detector.
+The benign mode emits browsing, an internal file fetch and ordinary DB queries that
+superficially resemble the attack, so the detector cannot win on "any cross-zone
+traffic" alone. Secrets are never written to the log; lab credentials are weak by design.
+
+Status: Phases 0, 1, 2 and 3 done. Services: Juice Shop (`10.66.20.10:3000`), file server
 (`10.66.30.10`, ssh 22 + share 8080), Postgres primary (`10.66.40.10`) streaming to a
 hot standby (`10.66.40.11`), 500 synthetic bank accounts. The whole lab idles at ~200 MB RAM.
 

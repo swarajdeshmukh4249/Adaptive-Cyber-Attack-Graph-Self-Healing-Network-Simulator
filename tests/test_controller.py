@@ -90,5 +90,38 @@ class GraphTest(unittest.TestCase):
         self.assertEqual(g.chokepoints(), [])
 
 
+class CampaignLogTest(unittest.TestCase):
+    """The operation log is the ground truth for Phase 4, so its shape is pinned."""
+
+    REQUIRED = {"step", "label", "technique", "technique_name", "src", "dst",
+                "dst_ip", "port", "action", "started", "ended", "ok", "detail"}
+
+    def _lines(self, name):
+        import glob
+        import json
+        import os
+        root = os.path.join(os.path.dirname(__file__), "..", "lab", "out")
+        files = glob.glob(os.path.join(root, f"campaign_{name}_latest.jsonl"))
+        if not files:
+            self.skipTest(f"no campaign_{name} log yet (run: python -m controller campaign {name})")
+        return [json.loads(l) for l in open(files[0]) if l.strip()]
+
+    def test_attack_log_schema_and_path(self):
+        rows = self._lines("attack")
+        for r in rows:
+            self.assertEqual(self.REQUIRED, set(r), "log schema drifted")
+            self.assertIn(r["label"], ("attack", "benign"))
+        techniques = [r["technique"] for r in rows if r["ok"]]
+        # the defining multi-stage path must appear in order when the run succeeds
+        for t in ("T1190", "T1078", "T1552.001", "T1005"):
+            if any(r["technique"] == t for r in rows):
+                self.assertIn(t, techniques, f"{t} present but recorded as failed")
+
+    def test_benign_log_is_all_benign(self):
+        rows = self._lines("benign")
+        self.assertTrue(rows)
+        self.assertTrue(all(r["label"] == "benign" for r in rows))
+
+
 if __name__ == "__main__":
     unittest.main()

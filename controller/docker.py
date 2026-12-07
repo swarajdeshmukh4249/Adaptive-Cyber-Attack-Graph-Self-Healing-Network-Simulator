@@ -47,6 +47,16 @@ def run_in_netns(container: str, cmd: List[str], image: str = HELPER_IMAGE, time
     return res.stdout
 
 
+def sh_in_netns(container: str, script: str, image: str = HELPER_IMAGE,
+                timeout: float = 120) -> subprocess.CompletedProcess:
+    """Run a shell script in a host's network namespace; keep the exit code and output.
+
+    Used by the campaign runner so each step originates from the right zone and
+    its success/failure is recorded honestly.
+    """
+    return run(["run", "--rm", "--network", f"container:{container}", image, script], timeout=timeout)
+
+
 @dataclass
 class LabHost:
     name: str

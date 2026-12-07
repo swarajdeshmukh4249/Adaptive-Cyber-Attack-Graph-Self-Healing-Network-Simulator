@@ -13,7 +13,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import docker, inventory, scan, vulns
+from . import campaign, docker, inventory, scan, vulns
 from .graph import ATTACK, AttackGraph, build_findings
 
 OUT = Path(__file__).resolve().parent.parent / "lab" / "out"
@@ -112,7 +112,11 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("graph", help="scan the lab and build the attack graph")
     g.add_argument("--fast", action="store_true", help="top 1000 ports instead of all")
+    c = sub.add_parser("campaign", help="run a labelled attack or benign campaign against the lab")
+    c.add_argument("mode", choices=["attack", "benign"])
     args = ap.parse_args()
+    if args.cmd == "campaign":
+        return campaign.run(args.mode)
     return {"graph": cmd_graph}[args.cmd](args)
 
 
