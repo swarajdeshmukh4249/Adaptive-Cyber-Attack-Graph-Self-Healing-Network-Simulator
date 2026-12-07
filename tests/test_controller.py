@@ -123,5 +123,43 @@ class CampaignLogTest(unittest.TestCase):
         self.assertTrue(all(r["label"] == "benign" for r in rows))
 
 
+class DetectTest(unittest.TestCase):
+    def _flow(self, resp_ip, resp_port, start, end):
+        from controller.flows import Flow
+        return Flow(6, "10.66.20.10", 55000, resp_ip, resp_port, start=start, end=end,
+                    orig_pkts=5, orig_bytes=500, resp_pkts=5, resp_bytes=5000)
+
+    def _ev(self, label, ip, port, s, e):
+        return {"label": label, "dst_ip": ip, "port": port, "_start": s, "_end": e}
+
+    def test_label_prefers_attack_on_overlap(self):
+        from controller.detect import label_flow
+        fl = self._flow("10.66.30.10", 22, 100.0, 101.0)
+        evs = [self._ev("benign", "10.66.30.10", 22, 99.0, 100.5),
+               self._ev("attack", "10.66.30.10", 22, 100.0, 101.0)]
+        self.assertEqual(label_flow(fl, evs), "attack")
+
+    def test_label_benign_and_background(self):
+        from controller.detect import label_flow
+        fl = self._flow("10.66.30.10", 22, 100.0, 101.0)
+        self.assertEqual(label_flow(fl, [self._ev("benign", "10.66.30.10", 22, 100.0, 101.0)]), "benign")
+        # no event on this ip/port/time -> background (None)
+        self.assertIsNone(label_flow(fl, [self._ev("attack", "10.66.40.10", 5432, 100.0, 101.0)]))
+
+    def test_label_respects_time_window(self):
+        from controller.detect import label_flow
+        fl = self._flow("10.66.30.10", 22, 500.0, 501.0)
+        self.assertIsNone(label_flow(fl, [self._ev("attack", "10.66.30.10", 22, 100.0, 101.0)]))
+
+    def test_featurize_marks_cross_zone_and_crown_jewel(self):
+        from controller.detect import FEATURES, featurize
+        fl = self._flow("10.66.40.10", 5432, 0.0, 2.0)
+        ip_zone = {"10.66.20.10": "dmz", "10.66.40.10": "secure"}
+        vec = dict(zip(FEATURES, featurize(fl, ip_zone, {"10.66.40.10": "core-db"})))
+        self.assertEqual(vec["cross_zone"], 1)
+        self.assertEqual(vec["dst_is_crown_jewel"], 1)
+        self.assertEqual(vec["zone_distance"], 2)  # dmz(1) -> secure(3)
+
+
 if __name__ == "__main__":
     unittest.main()

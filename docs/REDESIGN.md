@@ -120,7 +120,44 @@ The benign mode emits browsing, an internal file fetch and ordinary DB queries t
 superficially resemble the attack, so the detector cannot win on "any cross-zone
 traffic" alone. Secrets are never written to the log; lab credentials are weak by design.
 
-Status: Phases 0, 1, 2 and 3 done. Services: Juice Shop (`10.66.20.10:3000`), file server
+### Detection (Phase 4)
+
+```bash
+uv pip install --python .venv scikit-learn numpy   # once
+lab/scripts/capture.sh 6          # sensor on; 6 rounds of benign + attack campaigns
+.venv/bin/python -m controller detect              # label, train, cross-validate, report
+```
+
+**Sensor.** `tcpdump` runs in the router's namespace and captures every inter-zone
+packet to `lab/out/capture.pcap`. `controller/flows.py` parses the pcap by hand (no
+scapy/libpcap) into bidirectional flow records with byte/packet counts and TCP flags.
+*(Substitution, stated like the Caldera one: a Zeek/Suricata/Falco stack is the richer
+option but is heavy under ARM emulation and needs host-sensor kernel access that
+OrbStack blocked here; conntrack-style accounting was also blocked. A pcap at the
+forwarding point is a real, self-contained network sensor giving the same flow
+features. Falco-style host telemetry and a Zeek upgrade remain open options.)*
+
+**Labels, independently.** The campaign logs (ground truth) and the sensor are
+separate; `controller/detect.py` labels a flow malicious only if it overlaps an
+attack step on the same responder IP+port+time. So the detector is never graded on
+its own output — the risk the original README called "grading its own homework".
+
+**Features.** Flow stats (bytes, packets, duration, rates, TCP flags) **plus
+attack-graph context** (source/destination zone, zone distance, cross-zone, whether
+the destination is a crown-jewel DB).
+
+**Result (6 rounds, 444 flows, 24 attack).** 5-fold cross-validated: attack
+precision 0.96, recall 1.00, F1 0.98; one benign flow in 420 flagged (a false
+positive — the real cost that Phase 5/6 must account for). The benign set was
+deliberately hardened to overlap the attack (legit SSH on port 22, a large 300-row
+report query) after a first pass scored a suspicious 1.000 by leaking on the port.
+
+**Honest caveats.** Small positive set (24 flows); trained and tested on lab traffic
+only. Cross-dataset validation (UNSW-NB15 / CIC-IDS) and host-level (Falco) telemetry
+are the stated next validation steps, not yet done.
+
+Status: Phases 0, 1, 2 and 3 done; Phase 4 core done (network detector); cross-dataset
+and host-sensor validation open. Services: Juice Shop (`10.66.20.10:3000`), file server
 (`10.66.30.10`, ssh 22 + share 8080), Postgres primary (`10.66.40.10`) streaming to a
 hot standby (`10.66.40.11`), 500 synthetic bank accounts. The whole lab idles at ~200 MB RAM.
 

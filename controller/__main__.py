@@ -114,9 +114,13 @@ def main() -> int:
     g.add_argument("--fast", action="store_true", help="top 1000 ports instead of all")
     c = sub.add_parser("campaign", help="run a labelled attack or benign campaign against the lab")
     c.add_argument("mode", choices=["attack", "benign"])
+    sub.add_parser("detect", help="label captured flows and train/evaluate the detector")
     args = ap.parse_args()
     if args.cmd == "campaign":
         return campaign.run(args.mode)
+    if args.cmd == "detect":
+        from . import detect
+        return detect.train_and_report()
     return {"graph": cmd_graph}[args.cmd](args)
 
 

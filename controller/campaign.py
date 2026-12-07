@@ -171,6 +171,24 @@ class Campaign:
                             self._ns("lab-files", script),
                             lambda r: {"ok": r.stdout.strip()})
 
+    def benign_admin_ssh(self) -> bool:
+        # A legitimate admin SSH session, so port 22 is not attack-only and the
+        # detector cannot win on the port alone.
+        dst = self.ip["lab-files"]
+        script = f"sshpass -p '{OPS_PW}' ssh {SSH_OPTS} ops@{dst} 'ls -la /srv/share'"
+        return self._record("benign", "lab-web", "lab-files", 22, "routine admin ssh session",
+                            self._ns("lab-web", script),
+                            lambda r: {"ok": r.returncode == 0})
+
+    def benign_db_report(self) -> bool:
+        # A legitimate larger read, so a big result set is not attack-only either.
+        dst = self.ip["lab-db"]
+        script = (f"PGPASSWORD='{DB_APP_PW}' psql -h {dst} -U bankapp -d bank -tAc "
+                  f"'select id, full_name, email from bank.customers order by id limit 300'")
+        return self._record("benign", "lab-files", "lab-db", 5432, "scheduled reporting query",
+                            self._ns("lab-files", script),
+                            lambda r: {"ok": r.returncode == 0})
+
     # ------------------------------------------------------------------ orchestration
     def run_attack(self) -> None:
         print(f"ATTACK campaign ({self.label})")
@@ -185,7 +203,9 @@ class Campaign:
         for _ in range(rounds):
             self.benign_browse()
             self.benign_admin()
+            self.benign_admin_ssh()
             self.benign_app_query()
+            self.benign_db_report()
 
     def save(self, kind: str) -> Path:
         OUT.mkdir(parents=True, exist_ok=True)
