@@ -1,4 +1,5 @@
-# Live lab, Phase 0: routed zone fabric with placeholder hosts.
+# Live lab, Phase 1: routed zones with real services.
+# Lab-only passwords below are deliberately weak and can be overridden in lab/.env.
 # Up:      docker compose -f lab/compose.yaml up -d --build && lab/scripts/netinit.sh
 # Verify:  lab/scripts/verify.sh
 name: cyberlab
@@ -53,23 +54,82 @@ services:
     labels: { lab.zone: attacker, lab.gateway: 10.66.10.254 }
     networks: { attacker: { ipv4_address: 10.66.10.10 } }
 
+  # DMZ: OWASP Juice Shop, a deliberately vulnerable web shop (entry point).
   web:
-    <<: *host
+    image: bkimminich/juice-shop:latest
     container_name: lab-web
-    environment: { LISTEN: "80 2222" }
-    labels: { lab.zone: dmz, lab.gateway: 10.66.20.254 }
+    restart: unless-stopped
+    labels: { lab.zone: dmz, lab.gateway: 10.66.20.254, lab.service: web-shop }
     networks: { dmz: { ipv4_address: 10.66.20.10 } }
+    healthcheck:
+      test: [ "CMD", "/nodejs/bin/node", "-e",
+              "require('http').get('http://127.0.0.1:3000',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
+  # Internal: file server with weak SSH login and a stored DB credential (pivot).
   files:
-    <<: *host
+    build: images/fileserver
+    image: cyberlab/fileserver
     container_name: lab-files
-    environment: { LISTEN: "22 8080 445" }
-    labels: { lab.zone: internal, lab.gateway: 10.66.30.254 }
+    restart: unless-stopped
+    environment:
+      OPS_PASSWORD: ${LAB_OPS_PASSWORD:-summer2024}
+      DB_HOST: 10.66.40.10
+      DB_APP_USER: bankapp
+      DB_APP_PASSWORD: ${LAB_DB_APP_PASSWORD:-bankapp-lab}
+    labels: { lab.zone: internal, lab.gateway: 10.66.30.254, lab.service: file-share }
     networks: { internal: { ipv4_address: 10.66.30.10 } }
+    healthcheck:
+      test: [ "CMD", "nc", "-z", "127.0.0.1", "22" ]
+      interval: 10s
+      timeout: 3s
+      retries: 6
 
+  # Secure: the crown jewel. Primary plus a streaming hot standby for failover.
   db:
-    <<: *host
+    image: postgres:17-alpine
     container_name: lab-db
-    environment: { LISTEN: "5432 22" }
-    labels: { lab.zone: secure, lab.gateway: 10.66.40.254 }
+    restart: unless-stopped
+    environment: &pgenv
+      POSTGRES_PASSWORD: ${LAB_DB_ADMIN_PASSWORD:-postgres-lab}
+      REPLICATION_PASSWORD: ${LAB_REPLICATION_PASSWORD:-replicator-lab}
+      DB_APP_PASSWORD: ${LAB_DB_APP_PASSWORD:-bankapp-lab}
+    volumes:
+      - db-primary:/var/lib/postgresql/data
+      - ./images/db/initdb:/docker-entrypoint-initdb.d:ro
+    labels: { lab.zone: secure, lab.gateway: 10.66.40.254, lab.service: core-db }
     networks: { secure: { ipv4_address: 10.66.40.10 } }
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "postgres" ]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  db-replica:
+    image: postgres:17-alpine
+    container_name: lab-db-replica
+    restart: unless-stopped
+    user: postgres
+    entrypoint: [ "/replica-entrypoint.sh" ]
+    environment:
+      <<: *pgenv
+      PRIMARY_HOST: 10.66.40.10
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - db-replica:/var/lib/postgresql/data
+      - ./images/db/replica-entrypoint.sh:/replica-entrypoint.sh:ro
+    depends_on:
+      db: { condition: service_healthy }
+    labels: { lab.zone: secure, lab.gateway: 10.66.40.254, lab.service: core-db-standby }
+    networks: { secure: { ipv4_address: 10.66.40.11 } }
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "postgres" ]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+volumes:
+  db-primary:
+  db-replica:

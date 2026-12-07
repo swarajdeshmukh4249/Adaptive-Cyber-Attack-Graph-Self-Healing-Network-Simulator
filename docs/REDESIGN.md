@@ -54,6 +54,19 @@ Hosts are never given `NET_ADMIN`. Their default route is set from outside by
 | 6 | Evaluation: N campaigns healing on vs off | MTTD, MTTR, availability with confidence intervals |
 | 7 | Dashboard on live data + demo | end-to-end demo recorded |
 
+## Run the lab
+
+```bash
+docker compose -f lab/compose.yaml up -d --build --wait
+lab/scripts/netinit.sh      # also after any container restart: a restart resets its route
+lab/scripts/verify.sh       # acceptance test
+docker compose -f lab/compose.yaml down        # stop (add -v to wipe the databases)
+```
+
+Status: Phases 0 and 1 done. Services: Juice Shop (`10.66.20.10:3000`), file server
+(`10.66.30.10`, ssh 22 + share 8080), Postgres primary (`10.66.40.10`) streaming to a
+hot standby (`10.66.40.11`), 500 synthetic bank accounts. The whole lab idles at ~200 MB RAM.
+
 ## What survives from the simulator
 
 * `frontend/`: 2D topology and panels, rewired to live data.
