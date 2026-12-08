@@ -123,9 +123,15 @@ def main() -> int:
     e.add_argument("--trials", type=int, default=5, help="episodes per mode")
     e.add_argument("--soc-delay", type=float, default=3.0)
     sub.add_parser("reset", help="restore the lab to a clean pre-incident state")
+    sv = sub.add_parser("serve", help="read-only HTTP API over the live lab (for a frontend)")
+    sv.add_argument("--port", type=int, default=8099)
     args = ap.parse_args()
+    if args.cmd == "serve":
+        from . import api
+        return api.serve(args.port)
     if args.cmd == "campaign":
-        return campaign.run(args.mode)
+        res = campaign.run(args.mode)
+        return 0 if res.get("ok") else 0
     if args.cmd == "detect":
         from . import detect
         return detect.train_and_report()

@@ -98,21 +98,24 @@ def build_dataset() -> Tuple[list, list, list]:
     return X, y, rows
 
 
-def classify_capture() -> List[dict]:
+def classify_capture(since: Optional[float] = None) -> List[dict]:
     """Load the saved model and classify the flows in the current capture.
 
     Returns one row per flow predicted malicious, with the hosts, port and the
-    time the flow ended (used as the detection timestamp).
+    time the flow ended (used as the detection timestamp). When `since` is given
+    (epoch seconds), flows that ended before it are ignored, so a stale capture
+    from an earlier run can never produce a phantom detection.
     """
     import joblib
     import numpy as np
     bundle = joblib.load(OUT / "detector.joblib")
     clf = bundle["model"]
-    _, ip_zone = _host_meta()
-    meta, _ = _host_meta()
+    meta, ip_zone = _host_meta()
     ip_service = meta["ip_service"]
     ip_host = _ip_host()
     flows = parse_pcap(str(OUT / "capture.pcap"))
+    if since is not None:
+        flows = [f for f in flows if f.end >= since - 1.0]
     if not flows:
         return []
     X = np.array([featurize(f, ip_zone, ip_service) for f in flows], float)

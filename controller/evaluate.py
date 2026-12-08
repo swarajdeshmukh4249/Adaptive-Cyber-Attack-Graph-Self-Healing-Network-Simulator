@@ -52,14 +52,27 @@ def _rate_ci(bools: List[bool]) -> dict:
 
 
 def _episodes(heal_on: bool, trials: int, soc_delay: float) -> List[dict]:
+    """Collect `trials` VALID episodes (attack actually breached). Flaky episodes
+    where the attack failed to land are retried, not counted — a failed attack is
+    not evidence either way, so including it would bias the result."""
     out = []
-    for i in range(trials):
-        print(f"  [{'heal' if heal_on else 'baseline'} {i + 1}/{trials}] reset + episode ...", flush=True)
+    attempts = 0
+    max_attempts = trials * 3
+    while len(out) < trials and attempts < max_attempts:
+        attempts += 1
+        tag = "heal" if heal_on else "baseline"
+        print(f"  [{tag} {len(out) + 1}/{trials}] reset + episode (attempt {attempts}) ...", flush=True)
         respond.reset_lab()
         inc = heal.run_episode(heal=heal_on, auto_approve=True, soc_delay=soc_delay, verbose=False)
+        if not inc.get("valid"):
+            print("      skipped: attack did not breach (flaky) — retrying", flush=True)
+            continue
         out.append(inc)
         print(f"      detected={inc.get('detected')} mttd={inc.get('mttd_s')} "
               f"contained={inc.get('contained')} retained_access={inc.get('retained_access')}", flush=True)
+    if len(out) < trials:
+        print(f"  WARNING: only {len(out)}/{trials} valid {('heal' if heal_on else 'baseline')} "
+              f"episodes after {attempts} attempts", flush=True)
     return out
 
 

@@ -189,8 +189,48 @@ MTTR is detection→response-complete (the attacker is cut at quarantine); the
 re-attack is confirmation, not counted. The one benign false positive from Phase 4
 is the real cost this buys protection at.
 
-Status: Phases 0–5 done. Open: Phase 6 (repeat for stats + availability), Phase 7
-(dashboard on live data), and the Phase 4 cross-dataset / host-sensor validation. Services: Juice Shop (`10.66.20.10:3000`), file server
+### Evaluation (Phase 6)
+
+```bash
+.venv/bin/python -m controller evaluate --trials 5   # writes lab/out/evaluation.json
+```
+
+Runs N healing-on and N healing-off episodes, resetting between each. An episode only
+counts if the attack **actually breached** the database (reached the 500 rows);
+flaky runs where the exploit didn't land are retried, never scored — so healing is
+never credited for an attack that failed on its own. Rates carry a Wilson 95%
+interval, times a normal 95% interval.
+
+Result (5 valid episodes per mode, 2026-12-08):
+
+| | healing OFF | healing ON |
+|---|---|---|
+| attacker retains DB access | 100% [57–100%] | **0% [0–43%]** |
+| detection rate | 100% | 100% |
+| containment rate | — | 100% [57–100%] |
+| mean time to detect | 1.60 s ±0.02 | 1.68 s ±0.08 |
+| mean time to recover | — | 13.8 s ±1.54 |
+| approval wait (SOC gate) | — | 3.01 s |
+
+Honest reading: the intervals are wide (n=5) but the retains-access intervals do not
+overlap. The metric is **post-incident containment / re-entry**, not first-packet
+prevention: the attacker reads the DB once (that read triggers detection); healing then
+cuts the path so it cannot return, baseline leaves it open. The 1 benign false positive
+from Phase 4 is the standing cost.
+
+### Live API (for the frontend)
+
+```bash
+.venv/bin/python -m controller serve            # http://127.0.0.1:8099/api/lab/...
+```
+
+Read-only JSON over the live lab (`controller/api.py`), separate from the simulator's
+`backend/server.py`: `/status`, `/hosts` (live quarantine state), `/graph`, `/detector`,
+`/incident`, `/incidents`, `/evaluation`. CORS open, GET only. Any frontend consumes this.
+
+Status: **Phases 0–6 done; backend complete.** Open: Phase 7 (new frontend on the live
+API) and the Phase 4 cross-dataset / host-sensor (Falco) validation, both noted as
+scope limits above, neither traded for footprint. Services: Juice Shop (`10.66.20.10:3000`), file server
 (`10.66.30.10`, ssh 22 + share 8080), Postgres primary (`10.66.40.10`) streaming to a
 hot standby (`10.66.40.11`), 500 synthetic bank accounts. The whole lab idles at ~200 MB RAM.
 

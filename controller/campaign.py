@@ -192,14 +192,17 @@ class Campaign:
                             lambda r: {"ok": r.returncode == 0})
 
     # ------------------------------------------------------------------ orchestration
-    def run_attack(self) -> None:
+    def run_attack(self) -> bool:
+        """Returns True only if the attacker actually read the bank data."""
         if not self.quiet:
             print(f"ATTACK campaign ({self.label})")
         self.recon()
+        reached_db = False
         if self.exploit_web():
             if self.pivot_ssh():
                 self.loot_credential()
-                self.exfil_db()
+                reached_db = self.exfil_db()
+        return reached_db
 
     def run_benign(self, rounds: int = 4) -> None:
         if not self.quiet:
@@ -227,10 +230,11 @@ def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
-def run(mode: str, quiet: bool = False) -> int:
+def run(mode: str, quiet: bool = False) -> dict:
     c = Campaign(label=mode, quiet=quiet)
+    reached_db = False
     if mode == "attack":
-        c.run_attack()
+        reached_db = c.run_attack()
     elif mode == "benign":
         c.run_benign()
     else:
@@ -239,4 +243,5 @@ def run(mode: str, quiet: bool = False) -> int:
     ok = sum(1 for e in c.events if e.ok)
     if not quiet:
         print(f"\n{len(c.events)} steps, {ok} succeeded -> {log}")
-    return 0
+    return {"mode": mode, "reached_db": reached_db, "steps": len(c.events),
+            "ok": ok, "log": str(log)}

@@ -48,16 +48,20 @@ def run_episode(heal: bool = True, auto_approve: bool = True, soc_delay: float =
             print(f"  {timeline[-1]['t']}  {event}  " + " ".join(f"{k}={v}" for k, v in kw.items()))
 
     print(f"=== self-healing episode (heal={heal}) ===")
+    # start fresh: never let a previous run's capture leak into this episode
+    (OUT / "capture.pcap").unlink(missing_ok=True)
     subprocess.run(["sh", SENSOR, "start"], capture_output=True, text=True)
     time.sleep(2)
 
     attack_start = _now()
     mark("attack_started")
-    campaign.run("attack", quiet=not verbose)
+    attack_res = campaign.run("attack", quiet=not verbose)
     subprocess.run(["sh", SENSOR, "stop"], capture_output=True, text=True)
+    breached = attack_res.get("reached_db", False)
+    mark("attack_outcome", reached_db=breached)
 
-    # --- detection (from the independent sensor capture) ---
-    hits = detect.classify_capture()
+    # --- detection (from the independent sensor capture), this episode only ---
+    hits = detect.classify_capture(since=attack_start)
     attack_hits = [h for h in hits if h["resp"] != h["orig"]]
     detected_at = None
     if attack_hits:
@@ -70,9 +74,17 @@ def run_episode(heal: bool = True, auto_approve: bool = True, soc_delay: float =
 
     incident = {"generated_at": _iso(_now()), "heal": heal,
                 "attack_start": _iso(attack_start),
+                "attack_breached": breached,
+                # an episode is only meaningful if the attack actually reached the
+                # crown jewel: otherwise there is no breach to contain or to let stand
+                "valid": breached,
                 "detected": bool(attack_hits),
                 "mttd_s": round(detected_at - attack_start, 2) if detected_at else None,
                 "detections": attack_hits, "actions": [], "timeline": timeline}
+    if not breached:
+        mark("attack_did_not_breach", note="episode invalid; attacker never reached the DB")
+        _save(incident)
+        return incident
 
     if not heal:
         baseline = respond.verify_contained()  # with no action, this reaches the DB

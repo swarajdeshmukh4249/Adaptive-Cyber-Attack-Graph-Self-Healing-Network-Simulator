@@ -105,14 +105,56 @@ def approve(action: str, auto: bool, soc_delay: float) -> dict:
     return {"approved": ans == "y", "mode": "human", "wait_s": round(time.time() - t0, 2)}
 
 
+def wait_web_ready(timeout: float = 120.0) -> bool:
+    """Block until Juice Shop is genuinely exploitable, not merely answering HTTP.
+
+    The compose healthcheck only checks that the port responds; the login endpoint
+    (and its DB) can still be warming up. We poll the actual auth-bypass until it
+    returns a token, so an episode never runs against a half-ready app.
+    """
+    import base64
+    import json as _json
+    web = next((h.ip for h in docker.lab_hosts() if h.name == "lab-web"), None)
+    if not web:
+        return False
+    payload = _json.dumps({"email": "' OR true--", "password": "x"})
+    b64 = base64.b64encode(payload.encode()).decode()
+    script = (f"echo {b64} | base64 -d | curl -s -m 5 -H 'Content-Type: application/json' "
+              f"-d @- http://{web}:3000/rest/user/login | grep -q authentication && echo READY")
+    deadline = time.time() + timeout
+    streak = 0
+    while time.time() < deadline:
+        out = docker.run_in_netns("lab-attacker", ["sh", "-c", script],
+                                  image="cyberlab/redteam", timeout=15)
+        streak = streak + 1 if "READY" in out else 0
+        if streak >= 2:  # two consecutive successes: readiness is stable, not marginal
+            return True
+        time.sleep(2)
+    return False
+
+
 def reset_lab() -> dict:
-    """Restore the lab to a clean pre-incident state (for repeat episodes)."""
+    """Restore the lab to a clean pre-incident state (for repeat episodes).
+
+    Only the parts an episode actually changes are rebuilt: web and files (which
+    healing quarantines and redeploys) and the replica (which failover promotes,
+    so its volume is wiped to force a fresh clone from the primary). The database
+    primary, router and attacker stay warm — a full `down -v` was recreating
+    everything at once and made Juice Shop take minutes to become exploitable;
+    this way it is ready in seconds.
+    """
+    def dc(*args, timeout=180):
+        return subprocess.run([docker.DOCKER, "compose", "-f", COMPOSE, *args],
+                              capture_output=True, text=True, timeout=timeout)
+
     for h in docker.lab_hosts():
         if is_quarantined(h.name):
             release(h.name)
-    subprocess.run([docker.DOCKER, "compose", "-f", COMPOSE, "down", "-v"],
-                   capture_output=True, text=True, timeout=180)
-    r = subprocess.run([docker.DOCKER, "compose", "-f", COMPOSE, "up", "-d", "--wait"],
-                       capture_output=True, text=True, timeout=300)
-    subprocess.run(["sh", NETINIT], capture_output=True, text=True, timeout=120)
-    return {"action": "reset", "ok": r.returncode == 0}
+    dc("rm", "-sf", "web", "files", "db-replica")
+    subprocess.run([docker.DOCKER, "volume", "rm", "cyberlab_db-replica"],
+                   capture_output=True, text=True, timeout=30)
+    r = dc("up", "-d", "--no-deps", "--wait", "web", "files", "db-replica", timeout=300)
+    subprocess.run(["sh", NETINIT, "lab-web", "lab-files", "lab-db-replica"],
+                   capture_output=True, text=True, timeout=60)
+    ready = wait_web_ready()
+    return {"action": "reset", "ok": r.returncode == 0 and ready, "web_ready": ready}
