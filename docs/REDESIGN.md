@@ -228,6 +228,11 @@ Read-only JSON over the live lab (`controller/api.py`), separate from the simula
 `backend/server.py`: `/status`, `/hosts` (live quarantine state), `/graph`, `/detector`,
 `/incident`, `/incidents`, `/evaluation`. CORS open, GET only. Any frontend consumes this.
 
+`controller serve` also serves `webui/` at `/` on the same origin — a **starter
+dashboard** (`webui/index.html`, framework-free, auto-refreshes every 4 s) showing the
+topology, attack paths, latest incident and the evaluation. It is a scaffold to redesign
+freely: the data layer is a handful of `fetch("/api/lab/...")` calls, the UI is plain DOM.
+
 Status: **Phases 0–6 done; backend complete.** Open: Phase 7 (new frontend on the live
 API) and the Phase 4 cross-dataset / host-sensor (Falco) validation, both noted as
 scope limits above, neither traded for footprint. Services: Juice Shop (`10.66.20.10:3000`), file server

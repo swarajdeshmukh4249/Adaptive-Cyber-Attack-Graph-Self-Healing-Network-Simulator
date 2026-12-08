@@ -27,6 +27,9 @@ from pathlib import Path
 from . import docker, respond
 
 OUT = Path(__file__).resolve().parent.parent / "lab" / "out"
+WEBUI = Path(__file__).resolve().parent.parent / "webui"
+_CTYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css",
+           ".svg": "image/svg+xml", ".json": "application/json", ".ico": "image/x-icon"}
 
 
 def _file(name: str):
@@ -93,17 +96,33 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _send_static(self, rel: str):
+        # serve the starter frontend from webui/ (same origin as the API, so no CORS)
+        target = (WEBUI / rel).resolve()
+        if WEBUI not in target.parents and target != WEBUI or not target.is_file():
+            return self._send({"error": "not found", "endpoints": sorted(ROUTES)}, 404)
+        body = target.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", _CTYPES.get(target.suffix, "application/octet-stream"))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         path = self.path.split("?", 1)[0]
-        if path in ("/", "/api/lab"):
+        if path == "/api/lab":
             return self._send({"endpoints": sorted(ROUTES)})
-        fn = ROUTES.get(path)
-        if not fn:
-            return self._send({"error": "not found", "endpoints": sorted(ROUTES)}, 404)
-        try:
-            return self._send(fn())
-        except Exception as exc:  # never crash the server on one bad read
-            return self._send({"error": str(exc)}, 500)
+        if path.startswith("/api/"):
+            fn = ROUTES.get(path)
+            if not fn:
+                return self._send({"error": "not found", "endpoints": sorted(ROUTES)}, 404)
+            try:
+                return self._send(fn())
+            except Exception as exc:  # never crash the server on one bad read
+                return self._send({"error": str(exc)}, 500)
+        # everything else: the starter dashboard
+        return self._send_static("index.html" if path == "/" else path.lstrip("/"))
 
 
 def serve(port: int = 8099) -> int:
