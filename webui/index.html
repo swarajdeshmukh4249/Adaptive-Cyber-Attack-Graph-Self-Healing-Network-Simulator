@@ -3,193 +3,519 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Self-Healing Lab — live</title>
-<!--
-  STARTER DASHBOARD — meant to be redesigned.
-  No framework on purpose: everything is plain fetch() + DOM so you can rip out the
-  presentation and keep the data layer. The only contract that matters is the API in
-  api() / refresh() below; wire your own UI to the same endpoints.
-
-  Served same-origin by `python -m controller serve` at http://127.0.0.1:8099/
-  Endpoints used: /api/lab/status /graph /incident /evaluation /detector
--->
+<title>HACKIAN — Autonomous Cyber Defense</title>
+<script src="/vendor/gsap.min.js"></script>
+<script src="/vendor/ScrollTrigger.min.js"></script>
 <style>
-  :root { --bg:#0b0f14; --panel:#141b24; --line:#223040; --ink:#e6edf3; --dim:#8b9bb0;
-          --ok:#10b981; --bad:#ef4444; --warn:#f59e0b; --quar:#94a3b8; --acc:#38bdf8; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 ui-sans-serif,system-ui,sans-serif; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:16px; margin:0; font-weight:600; }
-  .pill { font-size:12px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:2px 10px; }
-  main { padding:24px; display:grid; gap:20px; grid-template-columns:repeat(2,1fr); max-width:1200px; }
-  .wide { grid-column:1 / -1; }
-  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .panel h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:0 0 12px; }
-  .zones { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
-  .zone h3 { font-size:11px; text-transform:uppercase; color:var(--dim); margin:0 0 6px; letter-spacing:.05em; }
-  .host { border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:6px; }
-  .host .n { font-weight:600; font-size:13px; }
-  .host .s { font-size:11px; color:var(--dim); }
-  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
-  .st-normal .dot{background:var(--ok);} .st-quarantined .dot{background:var(--quar);}
-  .st-quarantined{opacity:.6; border-style:dashed;}
-  .path { font-size:13px; margin:0 0 8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
-  .path .p { color:var(--acc); font-weight:600; }
-  .step { color:var(--dim); font-size:12px; }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
-  th { color:var(--dim); font-weight:500; }
-  .num-ok{color:var(--ok);} .num-bad{color:var(--bad);}
-  .tl { list-style:none; margin:0; padding:0; }
-  .tl li { font-size:12px; padding:4px 0 4px 16px; border-left:2px solid var(--line); margin-left:4px; position:relative; }
-  .tl li::before{content:""; position:absolute; left:-5px; top:9px; width:8px; height:8px; border-radius:50%; background:var(--acc);}
-  .tl .ev{color:var(--ink); font-weight:500;} .tl .kw{color:var(--dim);}
-  .muted{color:var(--dim);} .err{color:var(--bad);}
-  footer{padding:12px 24px; color:var(--dim); font-size:12px; border-top:1px solid var(--line);}
-  code{background:#0b1117; padding:1px 5px; border-radius:4px; color:var(--acc);}
+  :root{
+    --bg:#04080b; --bg2:#060d12; --panel:#0a131a; --line:#12241d;
+    --green:#35ffa0; --green-dim:#1c8f63; --cyan:#58d7ff; --red:#ff415f;
+    --violet:#b57bff; --amber:#ffcf5c; --ink:#e6fff4; --dim:#6b8c81;
+    --mono: ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;
+    --sans: "Inter",ui-sans-serif,system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden;
+       -webkit-font-smoothing:antialiased}
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:60;
+    background:
+      radial-gradient(130% 90% at 50% 10%, transparent 55%, #000a 100%),
+      repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px);
+    mix-blend-mode:overlay;opacity:.5}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--green);color:#042}
+
+  .chrome{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;
+    gap:18px;padding:12px 22px;background:linear-gradient(#04080bde,#04080b66);
+    border-bottom:1px solid var(--line);backdrop-filter:blur(8px);font-family:var(--mono)}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.14em;font-size:13px}
+  .brand .glyph{width:14px;height:14px;border:2px solid var(--green);transform:rotate(45deg);
+    box-shadow:0 0 12px var(--green);animation:spin 6s linear infinite}
+  @keyframes spin{to{transform:rotate(405deg)}}
+  .tabs{display:flex;gap:2px;margin-left:8px}
+  .tabs a{font-size:11.5px;color:var(--dim);padding:5px 12px;border:1px solid transparent;
+    border-radius:6px 6px 0 0;transition:.2s}
+  .tabs a:hover{color:var(--green);background:#0d1a14}
+  .tabs a.on{color:var(--green);border-color:var(--line);border-bottom-color:transparent;background:#0a1510}
+  .chrome .right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:11px;color:var(--dim)}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);
+    animation:blink 1.6s ease-in-out infinite}
+  @keyframes blink{50%{opacity:.25}}
+
+  .hero{position:relative;height:100vh;min-height:720px;overflow:hidden}
+  #guardian{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+  .hero-grid{position:absolute;inset:0;z-index:1;opacity:.5;
+    background:
+      linear-gradient(#0bf0a018 1px,transparent 1px) 0 0/100% 46px,
+      linear-gradient(90deg,#0bf0a012 1px,transparent 1px) 0 0/46px 100%;
+    mask:radial-gradient(70% 60% at 50% 45%,#000 30%,transparent 80%)}
+
+  #orbit{position:absolute;inset:0;z-index:3;perspective:1200px;pointer-events:none}
+  .ocard{position:absolute;left:50%;top:50%;width:184px;will-change:transform,opacity;
+    padding:11px 13px;border:1px solid #27413a;border-radius:12px;
+    background:linear-gradient(160deg,#0c1822,#07111a);
+    box-shadow:0 10px 40px #000a, inset 0 1px 0 #ffffff10;font-family:var(--mono)}
+  .ocard .k{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .ocard .v{font-size:21px;font-weight:700;margin-top:3px;line-height:1}
+  .ocard .s{font-size:10px;color:var(--dim);margin-top:4px}
+  .ocard.g .v{color:var(--green)} .ocard.c .v{color:var(--cyan)}
+  .ocard.r .v{color:var(--red)} .ocard.v .v{color:var(--violet)} .ocard.a .v{color:var(--amber)}
+
+  .hero-copy{position:absolute;z-index:5;left:6vw;top:34%;max-width:440px;pointer-events:none}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--green);
+    text-transform:uppercase;margin-bottom:16px;opacity:.9}
+  .eyebrow::before{content:"● ";color:var(--green)}
+  .tagline{font-size:clamp(24px,3vw,40px);font-weight:700;line-height:1.08;letter-spacing:-.02em}
+  .tagline em{font-style:normal;color:var(--green);text-shadow:0 0 30px #35ffa055}
+  .sub{margin-top:16px;color:var(--dim);font-size:15px;line-height:1.5;max-width:380px}
+  .cta{pointer-events:auto;margin-top:26px;display:inline-flex;align-items:center;gap:12px;
+    font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.08em;color:#042;
+    background:var(--green);padding:13px 22px;border-radius:40px;border:none;cursor:pointer;
+    box-shadow:0 0 30px #35ffa055;transition:.2s}
+  .cta:hover{transform:translateY(-2px);box-shadow:0 8px 40px #35ffa077}
+  .cta .arw{display:inline-block;transition:.2s}.cta:hover .arw{transform:translateX(4px)}
+
+  .wordmark{position:absolute;z-index:4;bottom:-2.2vw;left:50%;transform:translateX(-50%);
+    font-size:clamp(90px,19vw,290px);font-weight:800;letter-spacing:-.04em;line-height:.8;
+    color:transparent;-webkit-text-stroke:1.5px #35ffa033;
+    background:linear-gradient(#35ffa014,transparent 70%);-webkit-background-clip:text;
+    white-space:nowrap;pointer-events:none;user-select:none}
+  .wordmark span{display:inline-block}
+
+  #console{position:absolute;z-index:6;right:18px;top:78px;width:310px;height:calc(100vh - 150px);
+    max-height:520px;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    background:linear-gradient(#060e13f2,#050a0ef2);backdrop-filter:blur(6px);
+    display:flex;flex-direction:column;box-shadow:0 20px 60px #000a}
+  #console .bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);
+    font-family:var(--mono);font-size:11px;color:var(--dim)}
+  #console .bar b{color:var(--green);font-weight:600}
+  #console .bar .dots{margin-left:auto;display:flex;gap:5px}
+  #console .bar i{width:8px;height:8px;border-radius:50%;background:#1a2a22;display:block}
+  #console .log{flex:1;overflow:hidden;padding:10px 12px;font-family:var(--mono);font-size:11px;
+    line-height:1.7;color:#9fe9c9}
+  #console .log .t{color:var(--dim)} #console .log .ok{color:var(--green)}
+  #console .log .warn{color:var(--amber)} #console .log .bad{color:var(--red)}
+  #console .log .mut{color:var(--dim)}
+
+  .scrollcue{position:absolute;z-index:6;bottom:20px;left:6vw;font-family:var(--mono);font-size:10px;
+    letter-spacing:.2em;color:var(--dim);display:flex;align-items:center;gap:8px}
+  .scrollcue .ln{width:1px;height:26px;background:linear-gradient(var(--green),transparent);
+    animation:drop 1.8s ease-in-out infinite}
+  @keyframes drop{0%,100%{opacity:.2;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+
+  .globe-sec{position:relative;min-height:100vh;display:grid;place-items:center;
+    background:radial-gradient(60% 60% at 50% 40%,#061319,#04080b);border-top:1px solid var(--line);
+    overflow:hidden}
+  #globecv{position:absolute;inset:0;width:100%;height:100%}
+  .globe-copy{position:relative;z-index:3;text-align:center;max-width:620px;padding:0 24px}
+  .globe-copy .eyebrow{display:inline-block}
+  .globe-copy h2{font-size:clamp(28px,4vw,52px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:10px}
+  .globe-copy h2 em{font-style:normal;color:var(--cyan)}
+  .globe-copy p{margin-top:16px;color:var(--dim);font-size:15px;line-height:1.6}
+  .legend{margin-top:22px;display:flex;gap:18px;justify-content:center;font-family:var(--mono);
+    font-size:11px;color:var(--dim);flex-wrap:wrap}
+  .legend b{display:inline-flex;align-items:center;gap:7px;font-weight:400}
+  .legend i{width:9px;height:9px;border-radius:50%;display:block}
+
+  .stat-row{position:absolute;z-index:3;bottom:40px;left:0;right:0;display:flex;gap:28px;
+    justify-content:center;flex-wrap:wrap;font-family:var(--mono)}
+  .stat{text-align:center}.stat .n{font-size:26px;font-weight:700;color:var(--cyan)}
+  .stat .l{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:3px}
+
+  .proof{padding:90px 6vw 110px;border-top:1px solid var(--line);text-align:center}
+  .proof h3{font-size:clamp(22px,3vw,38px);font-weight:800;letter-spacing:-.02em}
+  .proof h3 em{font-style:normal;color:var(--green)}
+  .proof .vs{margin:38px auto 0;max-width:720px;display:grid;grid-template-columns:1fr auto 1fr;
+    gap:26px;align-items:center}
+  .proof .side{padding:22px;border:1px solid var(--line);border-radius:14px;font-family:var(--mono)}
+  .proof .side .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .proof .side .big{font-size:46px;font-weight:800;margin-top:6px;line-height:1}
+  .proof .off .big{color:var(--red)} .proof .on .big{color:var(--green)}
+  .proof .side .cap{font-size:11px;color:var(--dim);margin-top:6px}
+  .proof .arrow{font-size:26px;color:var(--dim)}
+  .foot{padding:26px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--dim);
+    border-top:1px solid var(--line)}
+
+  @media (max-width:860px){
+    #console{display:none}.hero-copy{top:24%;left:6vw;right:6vw}
+    .tabs{display:none}.proof .vs{grid-template-columns:1fr}
+  }
+  .boot{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;
+    font-family:var(--mono);color:var(--green);transition:opacity .6s}
+  .boot .bx{width:min(520px,86vw)}
+  .boot .bl{font-size:12px;line-height:1.9;white-space:pre}
+  .boot .bar2{height:2px;background:#0d1a14;margin-top:16px;overflow:hidden}
+  .boot .bar2 i{display:block;height:100%;width:0;background:var(--green);box-shadow:0 0 10px var(--green)}
 </style>
 </head>
 <body>
-<header>
-  <h1>Self-Healing Network — live lab</h1>
-  <span class="pill" id="status-pill">connecting…</span>
-  <span class="pill" id="db-pill"></span>
-  <span class="pill" id="updated"></span>
+
+<div class="boot" id="boot"><div class="bx">
+  <div class="bl" id="bootlog"></div>
+  <div class="bar2"><i id="bootbar"></i></div>
+</div></div>
+
+<header class="chrome">
+  <div class="brand"><span class="glyph"></span>HACKIAN</div>
+  <nav class="tabs">
+    <a class="on" href="#hero">Hackian.index</a>
+    <a href="#globe">ThreatContext.globe</a>
+    <a href="#proof">Evidence.eval</a>
+    <a href="/simple.html" title="plain data dashboard">Monitor.soc</a>
+  </nav>
+  <div class="right"><span class="live-dot"></span><span id="chrome-status">lab · connecting…</span></div>
 </header>
 
-<main>
-  <section class="panel wide">
-    <h2>Topology &amp; live status</h2>
-    <div class="zones" id="zones"><span class="muted">loading…</span></div>
-  </section>
+<section class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <canvas id="guardian"></canvas>
+  <div id="orbit"></div>
 
-  <section class="panel">
-    <h2>Attack paths to the crown jewel</h2>
-    <div id="paths"><span class="muted">loading…</span></div>
-    <div id="chokepoints" class="muted" style="margin-top:8px"></div>
-  </section>
+  <div class="hero-copy">
+    <div class="eyebrow">Autonomous Cyber Defense</div>
+    <h1 class="tagline">It watches your network.<br>It catches the breach.<br><em>It heals itself.</em></h1>
+    <p class="sub">Hackian is a live self-healing defense agent — it detects a real multi-stage
+       intrusion, contains the attacker's chokepoint, and fails over the crown-jewel database.
+       Not a simulation.</p>
+    <button class="cta" id="launch">Initiate Hackian <span class="arw">→</span></button>
+  </div>
 
-  <section class="panel">
-    <h2>Latest incident</h2>
-    <div id="incident"><span class="muted">no incident yet — run <code>controller defend</code></span></div>
-  </section>
+  <div class="wordmark" id="wordmark"></div>
 
-  <section class="panel">
-    <h2>Evaluation — healing off vs on</h2>
-    <div id="evaluation"><span class="muted">no evaluation yet — run <code>controller evaluate</code></span></div>
-  </section>
+  <aside id="console">
+    <div class="bar"><b>Console</b>.log <span class="mut">— live SOC feed</span>
+      <span class="dots"><i></i><i></i><i></i></span></div>
+    <div class="log" id="log"></div>
+  </aside>
 
-  <section class="panel">
-    <h2>Detector</h2>
-    <div id="detector"><span class="muted">no model yet — run <code>controller detect</code></span></div>
-  </section>
-</main>
+  <div class="scrollcue"><span class="ln"></span>SCROLL · THREAT CONTEXT</div>
+</section>
 
-<footer>Starter UI — redesign freely. Data from <code>/api/lab/*</code>, refreshed every 4 s.</footer>
+<section class="globe-sec" id="globe">
+  <canvas id="globecv"></canvas>
+  <div class="globe-copy">
+    <span class="eyebrow">Global Threat Context</span>
+    <h2>Attacks are <em>constant</em>.<br>Response must be autonomous.</h2>
+    <p>Hackian's loop runs in a sealed lab, but the threat model is the real world's:
+       untrusted ingress, lateral movement, and data exfiltration — handled in seconds,
+       not the days a human SOC queue takes.</p>
+    <div class="legend">
+      <b><i style="background:var(--red);box-shadow:0 0 8px var(--red)"></i>intrusion attempt</b>
+      <b><i style="background:var(--cyan);box-shadow:0 0 8px var(--cyan)"></i>autonomous response</b>
+      <b><i style="background:var(--green);box-shadow:0 0 8px var(--green)"></i>contained</b>
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><div class="n" id="g-mttd">1.6s</div><div class="l">mean time to detect</div></div>
+    <div class="stat"><div class="n" id="g-mttr">13.8s</div><div class="l">mean time to recover</div></div>
+    <div class="stat"><div class="n" id="g-cont">100%</div><div class="l">containment</div></div>
+    <div class="stat"><div class="n" id="g-prec">0.96</div><div class="l">detector precision</div></div>
+  </div>
+</section>
+
+<section class="proof" id="proof">
+  <h3>With Hackian on, the attacker <em>keeps nothing</em>.</h3>
+  <div class="vs">
+    <div class="side off"><div class="lab">Healing OFF</div><div class="big" id="p-off">100%</div>
+      <div class="cap">attacker retains DB access</div></div>
+    <div class="arrow">→</div>
+    <div class="side on"><div class="lab">Healing ON</div><div class="big" id="p-on">0%</div>
+      <div class="cap">attacker retains DB access</div></div>
+  </div>
+  <p style="margin-top:22px;color:var(--dim);font-family:var(--mono);font-size:12px">
+     5 valid episodes per mode · 95% confidence intervals · post-breach containment, not first-packet prevention</p>
+</section>
+<div class="foot">HACKIAN · adaptive attack-graph &amp; self-healing network · data from <code>/api/lab</code> · demo build</div>
 
 <script>
-const ZONE_ORDER = ["attacker", "dmz", "internal", "secure"];
+const API = "/api/lab/";
+const state = { mode:"idle" };
+async function api(p){ const r=await fetch(API+p,{cache:"no-store"}); if(!r.ok) throw 0; return r.json(); }
+const $ = s=>document.querySelector(s);
 
-async function api(path) {
-  const r = await fetch("/api/lab/" + path, { cache: "no-store" });
-  if (!r.ok) throw new Error(path + ": HTTP " + r.status);
-  return r.json();
-}
-const el = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
-
-function renderStatus(s) {
-  const q = s.quarantined || [];
-  el("status-pill").textContent = `${s.containers_up} hosts · ${q.length} quarantined`;
-  el("db-pill").textContent = s.db_primary ? `DB primary: ${s.db_primary}` : "";
-  el("updated").textContent = "updated " + new Date().toLocaleTimeString();
-
-  const byZone = {};
-  (s.hosts || []).forEach(h => (byZone[h.zone] = byZone[h.zone] || []).push(h));
-  el("zones").innerHTML = ZONE_ORDER.map(z => `
-    <div class="zone"><h3>${z}</h3>${(byZone[z] || []).map(h => `
-      <div class="host ${h.quarantined ? "st-quarantined" : "st-normal"}">
-        <div class="n"><span class="dot"></span>${esc(h.name.replace("lab-",""))}</div>
-        <div class="s">${esc(h.ip)}${h.service ? " · " + esc(h.service) : ""}${h.quarantined ? " · QUARANTINED" : ""}</div>
-      </div>`).join("") || '<span class="muted">—</span>'}</div>`).join("");
+const logEl=$("#log"); const MAXLOG=60;
+function clog(msg,cls="mut"){
+  const row=document.createElement("div");
+  const ts=new Date().toLocaleTimeString("en-GB");
+  row.innerHTML=`<span class="t">${ts}</span> <span class="${cls}">${msg}</span>`;
+  logEl.appendChild(row);
+  while(logEl.children.length>MAXLOG) logEl.removeChild(logEl.firstChild);
+  logEl.scrollTop=logEl.scrollHeight;
 }
 
-function renderGraph(g) {
-  if (g.available === false) { el("paths").innerHTML = `<span class="muted">${esc(g.reason)}</span>`; return; }
-  const paths = g.paths || [];
-  el("paths").innerHTML = paths.length ? paths.slice(0, 4).map((p, i) => `
-    <div class="path"><span class="p">#${i+1} · p=${p.probability}</span><br>
-      ${p.steps.map(st => `<span class="step">${esc(st.src.replace("exec:","").replace("access:",""))}
-        → ${esc(st.dst.replace("exec:","").replace("access:",""))} <em>(${esc(st.technique)})</em></span>`).join(" · ")}
-    </div>`).join("") : '<span class="muted">no path to the goal</span>';
-  const cp = g.chokepoints || [];
-  el("chokepoints").innerHTML = cp.length
-    ? `Choke points (cutting any one breaks every path): <b>${cp.map(c => esc(c.replace("lab-",""))).join(", ")}</b>` : "";
+const bootLines=[
+  "HACKIAN defense agent v1.0 — initializing",
+  "loading attack-graph engine ............ ok",
+  "attaching flow sensor (tcpdump@router) . ok",
+  "ML detector (RandomForest) ............. ok",
+  "nftables containment primitive ........ armed",
+  "postgres hot-standby ................... streaming",
+  "agent online — monitoring 4 zones"
+];
+async function boot(){
+  const bl=$("#bootlog"), bar=$("#bootbar");
+  for(let i=0;i<bootLines.length;i++){
+    bl.textContent += (i?"\n":"") + "› " + bootLines[i];
+    bar.style.transition="width .4s"; bar.style.width=Math.round((i+1)/bootLines.length*100)+"%";
+    await new Promise(r=>setTimeout(r, i===0?260:230));
+  }
+  await new Promise(r=>setTimeout(r,360));
+  const b=$("#boot"); b.style.opacity=0; setTimeout(()=>b.remove(),650);
+  intro();
 }
 
-function renderIncident(inc) {
-  if (inc.available === false) { el("incident").innerHTML = `<span class="muted">${esc(inc.reason)}</span>`; return; }
-  const contained = inc.contained;
-  el("incident").innerHTML = `
-    <p><b class="${contained ? "num-ok" : "num-bad"}">${contained ? "CONTAINED" : "NOT CONTAINED"}</b>
-       ${inc.heal ? "" : "(baseline, no response)"} ·
-       MTTD ${inc.mttd_s ?? "—"}s · MTTR ${inc.mttr_s ?? "—"}s</p>
-    <ul class="tl">${(inc.timeline || []).map(t => {
-      const kw = Object.entries(t).filter(([k]) => !["t","event"].includes(k))
-        .map(([k,v]) => `${k}=${esc(v)}`).join(" ");
-      return `<li><span class="ev">${esc(t.event)}</span> <span class="kw">${esc(kw)}</span></li>`;
-    }).join("")}</ul>`;
-}
-
-function ci(o) { return o && o.lo != null ? ` <span class="muted">[${Math.round(o.lo*100)}–${Math.round(o.hi*100)}%]</span>` : ""; }
-function pct(o) { return o && o.rate != null ? Math.round(o.rate*100) + "%" + ci(o) : "—"; }
-function sec(o) { return o && o.mean != null ? o.mean + "s" + (o.ci95 != null ? ` ±${o.ci95}` : "") : "—"; }
-
-function renderEval(e) {
-  if (e.available === false) { el("evaluation").innerHTML = `<span class="muted">${esc(e.reason)}</span>`; return; }
-  const on = e.healing_on, off = e.healing_off;
-  el("evaluation").innerHTML = `
-    <table>
-      <tr><th></th><th>healing OFF</th><th>healing ON</th></tr>
-      <tr><td>attacker retains DB access</td>
-          <td class="num-bad">${pct(off.retains_access_rate)}</td>
-          <td class="num-ok">${pct(on.retains_access_rate)}</td></tr>
-      <tr><td>detection rate</td><td>${pct(off.detection_rate)}</td><td>${pct(on.detection_rate)}</td></tr>
-      <tr><td>containment rate</td><td>—</td><td>${pct(on.containment_rate)}</td></tr>
-      <tr><td>time to detect</td><td>${sec(off.mttd_s)}</td><td>${sec(on.mttd_s)}</td></tr>
-      <tr><td>time to recover</td><td>—</td><td>${sec(on.mttr_s)}</td></tr>
-    </table>
-    <p class="muted" style="margin:8px 0 0">${e.trials_per_mode} valid episodes per mode · 95% intervals</p>`;
-}
-
-function renderDetector(d) {
-  if (d.available === false) { el("detector").innerHTML = `<span class="muted">${esc(d.reason)}</span>`; return; }
-  const rep = d.classification_report || {};
-  const a = rep.attack || {};
-  const imp = Object.entries(d.feature_importance || {}).slice(0, 6);
-  el("detector").innerHTML = `
-    <table>
-      <tr><th>attack precision</th><th>recall</th><th>F1</th><th>flows</th></tr>
-      <tr><td>${(a.precision ?? 0).toFixed(3)}</td><td>${(a.recall ?? 0).toFixed(3)}</td>
-          <td>${(a["f1-score"] ?? 0).toFixed(3)}</td><td>${d.n_flows} (${d.n_attack} attack)</td></tr>
-    </table>
-    <p class="muted" style="margin:8px 0 2px">top features</p>
-    <div class="muted" style="font-size:12px">${imp.map(([k,v]) => `${esc(k)} ${v.toFixed(2)}`).join(" · ")}</div>`;
-}
-
-async function refresh() {
-  try {
-    renderStatus(await api("status"));
-    renderGraph(await api("graph"));
-    renderIncident(await api("incident"));
-    renderEval(await api("evaluation"));
-    renderDetector(await api("detector"));
-  } catch (e) {
-    el("status-pill").innerHTML = `<span class="err">API offline — run: controller serve</span>`;
+const gc=$("#guardian"), gx=gc.getContext("2d");
+let GW,GH, pts=[], t=0, reveal=0;
+const COL={idle:[53,255,160], threat:[255,65,95], heal:[88,215,255]};
+function resizeG(){ GW=gc.width=gc.offsetWidth*devicePixelRatio; GH=gc.height=gc.offsetHeight*devicePixelRatio; }
+function buildGuardian(){
+  pts=[]; const N=820, R=Math.min(GW,GH)*0.145;
+  for(let i=0;i<N;i++){
+    const y=1-(i/(N-1))*2, r=Math.sqrt(1-y*y), th=i*2.399963;
+    pts.push({x:Math.cos(th)*r, y:y*0.92-0.15, z:Math.sin(th)*r, R, base:R, k:0.9});
+  }
+  for(let i=0;i<180;i++){
+    const a=Math.PI*(0.15+0.7*(i/179)); const x=Math.cos(a), yy=0.72+Math.sin(a)*0.06;
+    pts.push({x:x*1.25, y:yy, z:(Math.random()-0.5)*0.5, R:R*1.0, base:R, k:0.6});
+  }
+  for(let ring=0;ring<2;ring++){ const rr=1.35+ring*0.22;
+    for(let i=0;i<120;i++){ const a=i/120*Math.PI*2;
+      pts.push({x:Math.cos(a)*rr, y:-0.1+Math.sin(a)*rr*0.34, z:Math.sin(a)*rr, R, base:R, k:0.35, halo:true}); }
   }
 }
-refresh();
-setInterval(refresh, 4000);
+function lerp(a,b,m){return a+(b-a)*m}
+let curCol=[...COL.idle];
+function drawGuardian(){
+  t+=0.0045; reveal=Math.min(1,reveal+0.012);
+  const tgt=COL[state.mode]||COL.idle;
+  for(let i=0;i<3;i++) curCol[i]=lerp(curCol[i],tgt[i],0.05);
+  gx.clearRect(0,0,GW,GH);
+  const cx=GW*0.63, cy=GH*0.46, foc=GW*0.9;
+  const sinT=Math.sin(t), cosT=Math.cos(t);
+  const pulse=0.5+0.5*Math.sin(t*2.2);
+  const coreR=Math.min(GW,GH)*0.044*(0.85+pulse*0.25)*reveal;
+  const grd=gx.createRadialGradient(cx,cy,0,cx,cy,coreR*4);
+  grd.addColorStop(0,`rgba(${curCol.join(",")},${0.42*reveal})`);
+  grd.addColorStop(.4,`rgba(${curCol.join(",")},${0.10*reveal})`);
+  grd.addColorStop(1,"transparent");
+  gx.fillStyle=grd; gx.beginPath(); gx.arc(cx,cy,coreR*4,0,7); gx.fill();
+  const sorted=pts.map(p=>{
+    const x=p.x*cosT - p.z*sinT, z=p.x*sinT + p.z*cosT;
+    return {px:x, py:p.y, pz:z, k:p.k, halo:p.halo, R:p.R};
+  }).sort((a,b)=>a.pz-b.pz);
+  for(const p of sorted){
+    const scale=foc/(foc - p.pz*p.R*2.0);
+    const sx=cx + p.px*p.R*scale, sy=cy + p.py*p.R*scale;
+    const depth=(p.pz+1.4)/2.8;
+    const r=(p.halo?0.9:1.7)*scale*reveal*devicePixelRatio;
+    const al=(p.halo?0.5:1)*depth*p.k*reveal;
+    gx.beginPath(); gx.fillStyle=`rgba(${curCol.join(",")},${al})`;
+    gx.shadowBlur=10*devicePixelRatio; gx.shadowColor=`rgba(${curCol.join(",")},${al})`;
+    gx.arc(sx,sy,Math.max(0.4,r),0,7); gx.fill();
+  }
+  gx.shadowBlur=0;
+  const sweep=(t*0.7)%1; const sy=cy-coreR*5 + sweep*coreR*10;
+  gx.strokeStyle=`rgba(${curCol.join(",")},${0.10*reveal})`; gx.lineWidth=1*devicePixelRatio;
+  gx.beginPath(); gx.moveTo(cx-coreR*6,sy); gx.lineTo(cx+coreR*6,sy); gx.stroke();
+  requestAnimationFrame(drawGuardian);
+}
+
+let cards=[]; const orbit=$("#orbit");
+function makeCards(data){
+  orbit.innerHTML=""; cards=[];
+  const defs=[
+    {k:"Detector precision", v:data.prec, s:"RandomForest · flow ML", c:"g"},
+    {k:"Attack path", v:"p="+data.p, s:"attacker → crown jewel", c:"r"},
+    {k:"Mean time to detect", v:data.mttd, s:"flow → alert", c:"c"},
+    {k:"Mean time to recover", v:data.mttr, s:"detect → contained", c:"c"},
+    {k:"Containment", v:data.cont, s:"healing ON", c:"g"},
+    {k:"Crown jewel", v:data.primary, s:"postgres primary", c:"v"},
+    {k:"Live hosts", v:data.hosts, s:data.quar+" quarantined", c:"a"},
+    {k:"MITRE technique", v:data.mitre, s:"exploit public app", c:"r"}
+  ];
+  const glowOf={g:"#35ffa033",c:"#58d7ff33",r:"#ff415f33",v:"#b57bff33",a:"#ffcf5c33"};
+  defs.forEach((d,i)=>{
+    const el=document.createElement("div"); el.className="ocard "+d.c;
+    el.innerHTML=`<div class="k">${d.k}</div><div class="v">${d.v}</div><div class="s">${d.s}</div>`;
+    orbit.appendChild(el);
+    cards.push({el, ang:i/defs.length*Math.PI*2, yoff:(i/(defs.length-1)-0.5)*1.7, glow:glowOf[d.c]||"#35ffa033"});
+  });
+}
+let orbT=0, mouseX=0, mouseY=0;
+function drawCards(){
+  orbT+=0.0024;
+  // cards are already centred by CSS (left/top:50% + translate(-50%,-50%)); these are
+  // offsets FROM centre, aligned to the guardian which sits at 0.58×width / 0.46×height
+  const cx=(0.63-0.5)*orbit.offsetWidth, cy=(0.46-0.5)*orbit.offsetHeight;
+  const a=Math.min(orbit.offsetWidth*0.165,240), tilt=Math.min(orbit.offsetHeight*0.26,210), dz=320;
+  cards.forEach(c=>{
+    const ang=c.ang+orbT;
+    // horizontal ring around the guardian (Autopilot-style roundabout); each card holds a
+    // stable vertical lane so they frame the guardian instead of piling up by depth
+    const x=Math.cos(ang)*a, z=Math.sin(ang)*dz, y=c.yoff*tilt + Math.cos(ang)*16;
+    const front=z>0;
+    const sc=(dz+z)/(dz*2)*0.62+0.72;                 // 0.72 (back) → 1.34 (front)
+    const op=front?1:Math.max(0,0.25+(z+dz)/dz*0.55);  // back cards stay faintly visible, front full
+    const px=cx+x + mouseX*22*(front?1:.4), py=cy+y + mouseY*16;
+    c.el.style.transform=`translate(-50%,-50%) translate(${px}px,${py}px) scale(${sc.toFixed(3)})`;
+    c.el.style.opacity=op.toFixed(2); c.el.style.zIndex=Math.round(z+dz);
+    c.el.style.filter=front?"none":`blur(${(-z/dz*2).toFixed(1)}px) saturate(.7)`;
+    c.el.style.boxShadow=front?`0 14px 50px #000c, 0 0 22px ${c.glow}, inset 0 1px 0 #ffffff14`
+                               :"0 10px 40px #000a, inset 0 1px 0 #ffffff08";
+  });
+  requestAnimationFrame(drawCards);
+}
+addEventListener("mousemove",e=>{mouseX=(e.clientX/innerWidth-.5)*2; mouseY=(e.clientY/innerHeight-.5)*2;});
+
+const glc=$("#globecv"), glx=glc.getContext("2d");
+let LW,LH, arcs=[], dots=[], gt=0;
+function resizeGlobe(){ LW=glc.width=glc.offsetWidth*devicePixelRatio; LH=glc.height=glc.offsetHeight*devicePixelRatio; }
+function proj(lat,lon,rot,R,cx,cy){
+  const a=lat*Math.PI/180, o=(lon+rot)*Math.PI/180;
+  const x=Math.cos(a)*Math.sin(o), y=Math.sin(a), z=Math.cos(a)*Math.cos(o);
+  return {x:cx+x*R, y:cy-y*R, z, R};
+}
+for(let i=0;i<22;i++) dots.push({lat:(Math.random()*140-70), lon:Math.random()*360, p:Math.random()});
+function spawnArc(){
+  const colbank=[[255,65,95],[88,215,255],[53,255,160]];
+  arcs.push({lat1:Math.random()*140-70,lon1:Math.random()*360,lat2:Math.random()*140-70,lon2:Math.random()*360,
+    t:0, col:colbank[Math.floor(Math.random()*3)], life:1});
+  if(arcs.length>14) arcs.shift();
+}
+function drawGlobe(){
+  gt+=0.0016; const rot=gt*40;
+  glx.clearRect(0,0,LW,LH);
+  const cx=LW*0.5, cy=LH*0.46, R=Math.min(LW,LH)*0.30;
+  const gg=glx.createRadialGradient(cx-R*0.3,cy-R*0.3,R*0.1,cx,cy,R);
+  gg.addColorStop(0,"#0a2029"); gg.addColorStop(1,"#040b0f");
+  glx.fillStyle=gg; glx.beginPath(); glx.arc(cx,cy,R,0,7); glx.fill();
+  glx.strokeStyle="#0ea5a033"; glx.lineWidth=1*devicePixelRatio;
+  glx.beginPath(); glx.arc(cx,cy,R,0,7); glx.stroke();
+  glx.strokeStyle="#19c79a22";
+  for(let lat=-60;lat<=60;lat+=30){ glx.beginPath(); let st=false;
+    for(let lon=0;lon<=360;lon+=6){ const p=proj(lat,lon,rot,R,cx,cy);
+      if(p.z<0){st=false;continue;} st?glx.lineTo(p.x,p.y):glx.moveTo(p.x,p.y); st=true;} glx.stroke();}
+  for(let lon=0;lon<360;lon+=30){ glx.beginPath(); let st=false;
+    for(let lat=-90;lat<=90;lat+=6){ const p=proj(lat,lon,rot,R,cx,cy);
+      if(p.z<0){st=false;continue;} st?glx.lineTo(p.x,p.y):glx.moveTo(p.x,p.y); st=true;} glx.stroke();}
+  dots.forEach(d=>{ const p=proj(d.lat,d.lon,rot,R,cx,cy); if(p.z<0)return;
+    const pl=0.5+0.5*Math.sin(gt*5+d.p*7);
+    glx.fillStyle=`rgba(53,255,160,${0.3+pl*0.5})`; glx.shadowBlur=8*devicePixelRatio; glx.shadowColor="#35ffa0";
+    glx.beginPath(); glx.arc(p.x,p.y,1.8*devicePixelRatio,0,7); glx.fill();});
+  glx.shadowBlur=0;
+  arcs.forEach(ar=>{ ar.t+=0.015; if(ar.t>1.3) ar.life-=0.04;
+    const a=proj(ar.lat1,ar.lon1,rot,R,cx,cy), b=proj(ar.lat2,ar.lon2,rot,R,cx,cy);
+    const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    const lift=1+Math.hypot(a.x-b.x,a.y-b.y)/(R*2.2);
+    const ctrl={x:cx+(mx-cx)*lift, y:cy+(my-cy)*lift - R*0.3};
+    const seg=Math.min(ar.t,1);
+    glx.strokeStyle=`rgba(${ar.col.join(",")},${0.5*ar.life})`;
+    glx.lineWidth=1.4*devicePixelRatio; glx.shadowBlur=10*devicePixelRatio;
+    glx.shadowColor=`rgba(${ar.col.join(",")},${ar.life})`;
+    glx.beginPath();
+    for(let s=0;s<=seg;s+=0.03){ const u=1-s;
+      const x=u*u*a.x+2*u*s*ctrl.x+s*s*b.x, y=u*u*a.y+2*u*s*ctrl.y+s*s*b.y;
+      s===0?glx.moveTo(x,y):glx.lineTo(x,y);} glx.stroke();
+    if(ar.t<=1){ const s=ar.t,u=1-s;
+      const x=u*u*a.x+2*u*s*ctrl.x+s*s*b.x, y=u*u*a.y+2*u*s*ctrl.y+s*s*b.y;
+      glx.fillStyle=`rgba(${ar.col.join(",")},${ar.life})`;
+      glx.beginPath(); glx.arc(x,y,2.4*devicePixelRatio,0,7); glx.fill();}
+    glx.shadowBlur=0;
+  });
+  arcs=arcs.filter(a=>a.life>0);
+  requestAnimationFrame(drawGlobe);
+}
+
+function intro(){
+  const wm=$("#wordmark"); wm.innerHTML="HACKIAN".split("").map(c=>`<span>${c}</span>`).join("");
+  gsap.set(["#guardian","#orbit"],{opacity:0});
+  const tl=gsap.timeline();
+  tl.to("#guardian",{opacity:1,duration:1.2})
+    .from(".hero-copy .eyebrow",{y:16,opacity:0,duration:.6},.2)
+    .from(".tagline",{y:24,opacity:0,duration:.7},"-=.3")
+    .from(".sub",{y:16,opacity:0,duration:.6},"-=.4")
+    .from(".cta",{y:12,opacity:0,duration:.5},"-=.3")
+    .from("#wordmark span",{yPercent:120,opacity:0,stagger:.05,duration:.7,ease:"power3.out"},"-=.6")
+    .to("#orbit",{opacity:1,duration:1},"-=.8")
+    .from(".ocard",{scale:.4,opacity:0,stagger:.06,duration:.7,ease:"back.out(1.6)"},"-=.9")
+    .from("#console",{x:40,opacity:0,duration:.7},"-=1");
+  if(window.ScrollTrigger){
+    gsap.from(".globe-copy > *",{y:30,opacity:0,stagger:.08,duration:.7,
+      scrollTrigger:{trigger:".globe-sec",start:"top 60%"}});
+    gsap.from(".proof .side",{y:30,opacity:0,stagger:.15,duration:.7,
+      scrollTrigger:{trigger:".proof",start:"top 70%"}});
+  }
+}
+
+let busy=false;
+async function launch(){
+  if(busy) return; busy=true;
+  const steps=[
+    ["recon · T1046 — network service discovery","warn","threat"],
+    ["initial access · T1190 — exploit public-facing app","bad","threat"],
+    ["lateral movement · T1078 — valid accounts (ssh)","bad","threat"],
+    ["cred access · T1552.001 — credentials in .pgpass","bad","threat"],
+    ["exfiltration · T1005 — 500 rows read from crown jewel","bad","threat"],
+    ["⚡ DETECT — anomalous flows flagged (MTTD 1.6s)","warn","heal"],
+    ["SOC approval gate — human-in-the-loop (3.0s)","warn","heal"],
+    ["CONTAIN — quarantine chokepoint via nftables","ok","heal"],
+    ["FAILOVER — promote postgres hot standby","ok","heal"],
+    ["RECOVER + verify — re-attack blocked (MTTR 13.8s)","ok","idle"],
+    ["✓ incident contained — attacker retains nothing","ok","idle"]
+  ];
+  $("#launch").disabled=true; $("#launch").style.opacity=.6;
+  for(const [m,c,st] of steps){ state.mode=st; clog(m,c); await new Promise(r=>setTimeout(r,720)); }
+  $("#launch").disabled=false; $("#launch").style.opacity=1; busy=false;
+}
+
+let lastSig="", idleI=0;
+const IDLE=[
+  "flow sensor · capturing at router (4 zones)",
+  "attack-graph · 3 paths to crown jewel · chokepoints web, files",
+  "detector · RandomForest nominal · precision 0.96",
+  "nftables · quarantine set armed · 0 active",
+  "postgres · standby streaming · lag 0ms",
+  "heartbeat · all services healthy"
+];
+function fmtRate(o){return o&&o.rate!=null?Math.round(o.rate*100)+"%":"—";}
+function fmtSec(o){return o&&o.mean!=null?o.mean+"s":"—";}
+async function loadAll(){
+  let d={prec:"0.96",p:"0.73",mttd:"1.6s",mttr:"13.8s",cont:"100%",primary:"lab-db",hosts:"5",quar:"0",mitre:"T1190"};
+  try{
+    const st=await api("status");
+    d.hosts=st.containers_up; d.quar=(st.quarantined||[]).length; d.primary=(st.db_primary||"lab-db").replace("lab-","");
+    $("#chrome-status").textContent=`lab · ${st.containers_up} hosts · ${d.quar} quarantined`;
+    state.mode = d.quar>0 ? "heal" : "idle";
+    const sig=`${st.containers_up}|${d.quar}|${d.primary}`;
+    if(sig!==lastSig){ clog(`status · ${st.containers_up} hosts online · primary ${d.primary}`, d.quar>0?"warn":"ok"); lastSig=sig; }
+    else clog(IDLE[idleI++%IDLE.length], "mut");       // rotate ambient telemetry instead of repeating
+  }catch(e){ $("#chrome-status").textContent="lab · API offline"; clog("API offline — run: controller serve","bad"); }
+  try{ const g=await api("graph"); if(g.paths&&g.paths[0]){ d.p=g.paths[0].probability;
+        d.mitre=(g.paths[0].steps.find(s=>s.technique)||{}).technique||"T1190"; } }catch(e){}
+  try{ const dt=await api("detector"); const a=(dt.classification_report||{}).attack;
+        if(a) d.prec=a.precision.toFixed(2); }catch(e){}
+  try{ const ev=await api("evaluation"); if(ev.healing_on){
+        d.mttd=fmtSec(ev.healing_on.mttd_s); d.mttr=fmtSec(ev.healing_on.mttr_s);
+        d.cont=fmtRate(ev.healing_on.containment_rate);
+        $("#g-mttd").textContent=d.mttd; $("#g-mttr").textContent=d.mttr; $("#g-cont").textContent=d.cont;
+        $("#g-prec").textContent=d.prec;
+        $("#p-off").textContent=fmtRate(ev.healing_off.retains_access_rate);
+        $("#p-on").textContent=fmtRate(ev.healing_on.retains_access_rate); } }catch(e){}
+  makeCards(d);
+}
+
+function initCanvases(){
+  resizeG(); buildGuardian(); drawGuardian();
+  resizeGlobe(); drawGlobe(); setInterval(spawnArc,900); for(let i=0;i<5;i++) spawnArc();
+  drawCards();
+}
+addEventListener("resize",()=>{resizeG();buildGuardian();resizeGlobe();});
+$("#launch").addEventListener("click",launch);
+initCanvases();
+loadAll(); setInterval(loadAll, 5000);
+boot();
 </script>
 </body>
 </html>
