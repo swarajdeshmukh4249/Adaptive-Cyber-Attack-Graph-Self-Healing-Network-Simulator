@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-12-08T06:46:40Z",
+  "trials_per_mode": 5,
+  "soc_delay_s": 3.0,
+  "healing_on": {
+    "detection_rate": {
+      "n": 5,
+      "rate": 1.0,
+      "lo": 0.566,
+      "hi": 1
+    },
+    "containment_rate": {
+      "n": 5,
+      "rate": 1.0,
+      "lo": 0.566,
+      "hi": 1
+    },
+    "retains_access_rate": {
+      "n": 5,
+      "rate": 0.0,
+      "lo": 0,
+      "hi": 0.434
+    },
+    "mttd_s": {
+      "n": 5,
+      "mean": 1.68,
+      "ci95": 0.08,
+      "lo": 1.6,
+      "hi": 1.76
+    },
+    "mttr_s": {
+      "n": 5,
+      "mean": 13.8,
+      "ci95": 1.54,
+      "lo": 12.26,
+      "hi": 15.34
+    },
+    "approval_wait_s": {
+      "n": 5,
+      "mean": 3.01,
+      "ci95": 0.0,
+      "lo": 3.0,
+      "hi": 3.01
+    }
+  },
+  "healing_off": {
+    "detection_rate": {
+      "n": 5,
+      "rate": 1.0,
+      "lo": 0.566,
+      "hi": 1
+    },
+    "retains_access_rate": {
+      "n": 5,
+      "rate": 1.0,
+      "lo": 0.566,
+      "hi": 1
+    },
+    "mttd_s": {
+      "n": 5,
+      "mean": 1.6,
+      "ci95": 0.02,
+      "lo": 1.58,
+      "hi": 1.63
+    }
+  }
+}

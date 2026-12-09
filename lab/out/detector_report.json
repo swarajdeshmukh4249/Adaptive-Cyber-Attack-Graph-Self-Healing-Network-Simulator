@@ -1,0 +1,3176 @@
+{
+  "generated_at": "2026-12-07T20:27:10Z",
+  "n_flows": 444,
+  "n_attack": 24,
+  "n_benign": 420,
+  "cv_folds": 5,
+  "confusion_matrix": [
+    [
+      419,
+      1
+    ],
+    [
+      0,
+      24
+    ]
+  ],
+  "classification_report": {
+    "benign": {
+      "precision": 1.0,
+      "recall": 0.9976190476190476,
+      "f1-score": 0.99880810488677,
+      "support": 420.0
+    },
+    "attack": {
+      "precision": 0.96,
+      "recall": 1.0,
+      "f1-score": 0.9795918367346939,
+      "support": 24.0
+    },
+    "accuracy": 0.9977477477477478,
+    "macro avg": {
+      "precision": 0.98,
+      "recall": 0.9988095238095238,
+      "f1-score": 0.989199970810732,
+      "support": 444.0
+    },
+    "weighted avg": {
+      "precision": 0.9978378378378379,
+      "recall": 0.9977477477477478,
+      "f1-score": 0.9977693876893604,
+      "support": 444.0
+    }
+  },
+  "feature_importance": {
+    "resp_bytes": 0.199021848402975,
+    "duration": 0.16030581422071064,
+    "mean_pkt_size": 0.14942003100313064,
+    "total_bytes": 0.14744203058834726,
+    "orig_bytes": 0.139368701188607,
+    "bytes_ratio": 0.05345504159560465,
+    "pkts_per_sec": 0.031446912547148556,
+    "rsts": 0.030064437395313934,
+    "fins": 0.018947427922031756,
+    "orig_pkts": 0.01679880882422655,
+    "resp_pkts": 0.015941474304119078,
+    "syns": 0.012983588923989889,
+    "total_pkts": 0.009162846715811648,
+    "resp_port": 0.006027608331610672,
+    "dst_zone": 0.0036178413582732237,
+    "src_zone": 0.0034821902247724403,
+    "dst_is_crown_jewel": 0.0025133964533270974,
+    "proto": 0.0,
+    "zone_distance": 0.0,
+    "cross_zone": 0.0
+  },
+  "flows": [
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 443,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 23,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3306,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5900,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 554,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 80,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1720,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 110,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 25,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 111,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 113,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 21,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 22,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 445,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8888,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8080,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1723,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 139,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3389,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 143,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 135,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 993,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 995,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1025,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 53,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 199,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 587,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 49152,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 2000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 32768,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 548,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 514,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 646,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8008,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 179,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 515,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1027,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 26,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1433,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5666,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 465,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 81,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 6001,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 2001,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1026,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8443,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 10000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 49154,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5060,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 22,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8888,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 554,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3306,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 23,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 199,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 21,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 110,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 443,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 25,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 993,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1025,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 995,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 113,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 80,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 445,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1723,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 53,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 135,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 139,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8080,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3389,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 587,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 143,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 111,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5900,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1720,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 49154,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 2001,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5060,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8008,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 179,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 465,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 646,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 81,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1026,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 49152,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 514,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 10000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1433,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5666,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 515,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 32768,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 6001,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1027,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 26,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 548,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 2000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8443,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 445,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8080,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 25,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3389,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 110,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 993,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 53,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 443,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 22,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 995,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3306,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1723,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8888,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 587,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 135,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5900,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 113,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 139,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 111,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 80,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1720,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 199,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 23,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 143,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 21,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 554,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1025,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 646,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 32768,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8443,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 179,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 49152,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1433,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 548,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8008,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 514,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5060,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 81,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 465,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 2001,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 10000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 26,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5666,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1027,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 6001,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 2000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 49154,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 515,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1026,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5900,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 135,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3389,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 23,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 995,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8888,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 554,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8080,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 199,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 443,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 25,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 110,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1025,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1723,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 22,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 587,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1720,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3306,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 21,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 445,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 993,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 113,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 143,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 53,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 80,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 111,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 139,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 465,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1027,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8443,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 26,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8008,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 49154,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 2000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 548,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 179,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5666,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1026,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 10000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 515,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 81,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 6001,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 646,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 49152,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 514,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 32768,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1433,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5060,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 2001,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 22,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 111,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 80,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1723,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 554,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 135,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 110,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 113,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 445,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 25,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 199,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8080,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3389,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 443,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 23,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8888,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1720,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 995,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 21,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1025,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 993,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 143,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5900,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3306,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 587,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 53,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 139,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1433,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 646,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8443,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5060,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 2001,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1026,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 49154,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 515,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 49152,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 514,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 465,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 179,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 548,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1027,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 10000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 26,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5666,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 81,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8008,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 32768,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 6001,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 2000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 8080,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "benign",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 445,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 25,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 993,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 587,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 995,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 111,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1723,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5900,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 135,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 443,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 554,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3306,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 80,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 113,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 139,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3389,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 23,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 22,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1025,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 21,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8080,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 110,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 53,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 199,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 143,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8888,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1720,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 2001,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1026,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5666,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 26,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8008,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 5060,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 81,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8443,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 179,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1433,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 465,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 32768,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 2000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 514,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 548,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 515,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 10000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 6001,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 49154,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 49152,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 646,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 8000,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 1027,
+      "label": "background",
+      "y": 0
+    },
+    {
+      "orig_ip": "10.66.10.10",
+      "resp_ip": "10.66.20.10",
+      "resp_port": 3000,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.20.10",
+      "resp_ip": "10.66.30.10",
+      "resp_port": 22,
+      "label": "attack",
+      "y": 1
+    },
+    {
+      "orig_ip": "10.66.30.10",
+      "resp_ip": "10.66.40.10",
+      "resp_port": 5432,
+      "label": "attack",
+      "y": 1
+    }
+  ]
+}

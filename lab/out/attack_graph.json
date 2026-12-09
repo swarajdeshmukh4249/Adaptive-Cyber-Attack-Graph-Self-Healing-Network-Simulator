@@ -1,0 +1,503 @@
+{
+  "generated_at": "2026-12-07T19:42:31Z",
+  "hosts": [
+    {
+      "name": "lab-attacker",
+      "ip": "10.66.10.10",
+      "zone": "attacker",
+      "gateway": "10.66.10.254",
+      "service": "",
+      "labels": {
+        "com.docker.compose.config-hash": "ef2a7629f21e3fd1ad5d5913472bd817c00bcc6a6c7870dd7f6a3d410577cff2",
+        "com.docker.compose.container-number": "1",
+        "com.docker.compose.depends_on": "",
+        "com.docker.compose.image": "sha256:8fb677fe67e41f62825b3e9f7c8a8038f75e722ac926ba383a7cf6984b08a1cf",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project": "cyberlab",
+        "com.docker.compose.project.config_files": "/Users/swarajdeshmukh4249gmail.com/Projects/Adaptive-Cyber-Attack-Graph-Self-Healing-Network-Simulator/lab/compose.yaml",
+        "com.docker.compose.project.working_dir": "/Users/swarajdeshmukh4249gmail.com/Projects/Adaptive-Cyber-Attack-Graph-Self-Healing-Network-Simulator/lab",
+        "com.docker.compose.service": "attacker",
+        "com.docker.compose.version": "5.5.0",
+        "lab.gateway": "10.66.10.254",
+        "lab.zone": "attacker"
+      },
+      "components": [],
+      "services": []
+    },
+    {
+      "name": "lab-web",
+      "ip": "10.66.20.10",
+      "zone": "dmz",
+      "gateway": "10.66.20.254",
+      "service": "web-shop",
+      "labels": {
+        "com.docker.compose.config-hash": "85a884389ab27a58235a7a22029c1f2626e711e1b68e5cf657519bf0118cf263",
+        "com.docker.compose.container-number": "1",
+        "com.docker.compose.depends_on": "",
+        "com.docker.compose.image": "sha256:c4bda3a4d95b9283d7afd4b156ab365dd6714fa2d606123f89bd40924d863dc0",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project": "cyberlab",
+        "com.docker.compose.project.config_files": "/Users/swarajdeshmukh4249gmail.com/Projects/Adaptive-Cyber-Attack-Graph-Self-Healing-Network-Simulator/lab/compose.yaml",
+        "com.docker.compose.project.working_dir": "/Users/swarajdeshmukh4249gmail.com/Projects/Adaptive-Cyber-Attack-Graph-Self-Healing-Network-Simulator/lab",
+        "com.docker.compose.replace": "lab-web",
+        "com.docker.compose.service": "web",
+        "com.docker.compose.version": "5.5.0",
+        "lab.gateway": "10.66.20.254",
+        "lab.service": "web-shop",
+        "lab.zone": "dmz",
+        "maintainer": "Bjoern Kimminich <bjoern.kimminich@owasp.org>",
+        "org.opencontainers.image.authors": "Bjoern Kimminich <bjoern.kimminich@owasp.org>",
+        "org.opencontainers.image.created": "\u201d2026-11-28T22:25:59Z\u201d",
+        "org.opencontainers.image.description": "Probably the most modern and sophisticated insecure web application",
+        "org.opencontainers.image.documentation": "https://help.owasp-juice.shop",
+        "org.opencontainers.image.licenses": "MIT",
+        "org.opencontainers.image.revision": "ab1f993",
+        "org.opencontainers.image.source": "https://github.com/juice-shop/juice-shop",
+        "org.opencontainers.image.title": "OWASP Juice Shop",
+        "org.opencontainers.image.url": "https://owasp-juice.shop",
+        "org.opencontainers.image.vendor": "Open Worldwide Application Security Project",
+        "org.opencontainers.image.version": "20.5.0"
+      },
+      "components": [
+        {
+          "name": "node.js",
+          "version": "24.22.3",
+          "cpe": "cpe:2.3:a:nodejs:node.js:24.22.3:*:*:*:*:*:*:*",
+          "port": 3000
+        },
+        {
+          "name": "juice_shop",
+          "version": "20.5.0",
+          "cpe": "cpe:2.3:a:owasp:juice_shop:20.5.0:*:*:*:*:*:*:*",
+          "port": 3000
+        }
+      ],
+      "services": [
+        {
+          "ip": "10.66.20.10",
+          "port": 3000,
+          "name": "ppp",
+          "product": "",
+          "version": "",
+          "scripts": {
+            "fingerprint-strings": "\n  GetRequest: \n    HTTP/1.1 200 OK\n    Access-Control-Allow-Origin: *\n    X-Content-Type-Options: nosniff\n    X-Frame-Options: SAMEORIGIN\n    Permissions-Policy: payment=(self)\n    X-Recruiting: /#/jobs\n    Accept-Ranges: bytes\n    Cache-Control: public, max-age=0\n    Last-Modified: Sat, 28 Nov 2026 22:33:21 GMT\n    ETag: W/\"2700-1a2244aa368\"\n    Content-Type: text/html; charset=UTF-8\n    Content-Length: 9984\n    Vary: Accept-Encoding\n    Date: Mon, 07 Dec 2026 19:40:46 GMT\n    Connection: close\n    <!--\n    Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n    SPDX-License-Identifier: MIT\n    <!doctype html>\n    <html lang=\"en\" data-beasties-container>\n    <head>\n    <meta charset=\"utf-8\">\n    <title>OWASP Juice Shop</title>\n    <meta name=\"description\" content=\"Probably the most modern and sophisticated insecure web application\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <link rel=\"preconnect\" href=\n  HTTPOptions, RTSPRequest: \n    HTTP/1.1 204 No Content\n    Access-Control-Allow-Origin: *\n    Access-Control-Allow-Methods: GET,HEAD,PUT,PATCH,POST,DELETE\n    Vary: Access-Control-Request-Headers\n    Content-Length: 0\n    Date: Mon, 07 Dec 2026 19:40:46 GMT\n    Connection: close\n  Help, NCP: \n    HTTP/1.1 400 Bad Request\n    Connection: close"
+          }
+        }
+      ]
+    },
+    {
+      "name": "lab-files",
+      "ip": "10.66.30.10",
+      "zone": "internal",
+      "gateway": "10.66.30.254",
+      "service": "file-share",
+      "labels": {
+        "com.docker.compose.config-hash": "f3e343a7424bf60339908f2fbbbb6c55bf7a30fc4531200bb8c05a8a78ef807f",
+        "com.docker.compose.container-number": "1",
+        "com.docker.compose.depends_on": "",
+        "com.docker.compose.image": "sha256:64859a680ad60c1027d8c1858506ff145fb479e88870cbe9894c31d20f690028",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project": "cyberlab",
+        "com.docker.compose.project.config_files": "/Users/swarajdeshmukh4249gmail.com/Projects/Adaptive-Cyber-Attack-Graph-Self-Healing-Network-Simulator/lab/compose.yaml",
+        "com.docker.compose.project.working_dir": "/Users/swarajdeshmukh4249gmail.com/Projects/Adaptive-Cyber-Attack-Graph-Self-Healing-Network-Simulator/lab",
+        "com.docker.compose.replace": "lab-files",
+        "com.docker.compose.service": "files",
+        "com.docker.compose.version": "5.5.0",
+        "lab.gateway": "10.66.30.254",
+        "lab.service": "file-share",
+        "lab.zone": "internal"
+      },
+      "components": [
+        {
+          "name": "openssh",
+          "version": "10.0p2",
+          "cpe": "cpe:2.3:a:openbsd:openssh:10.0:p2:*:*:*:*:*:*",
+          "port": 22
+        },
+        {
+          "name": "openssl",
+          "version": "3.5.9",
+          "cpe": "cpe:2.3:a:openssl:openssl:3.5.9:*:*:*:*:*:*:*",
+          "port": 22
+        }
+      ],
+      "services": [
+        {
+          "ip": "10.66.30.10",
+          "port": 22,
+          "name": "ssh",
+          "product": "OpenSSH",
+          "version": "10.0",
+          "scripts": {
+            "ssh-auth-methods": "\n  Supported authentication methods: \n    publickey\n    password\n    keyboard-interactive"
+          }
+        },
+        {
+          "ip": "10.66.30.10",
+          "port": 8080,
+          "name": "http-proxy",
+          "product": "",
+          "version": "",
+          "scripts": {
+            "fingerprint-strings": "\n  FourOhFourRequest, GetRequest, HTTPOptions: \n    HTTP/1.1 404 Not Found\n    Date: Mon, 07 Dec 2026 19:40:53 GMT\n    Connection: close\n    Content-type: text/html\n    <HTML><HEAD><TITLE>404 Not Found</TITLE></HEAD>\n    <BODY><H1>404 Not Found</H1>\n    requested URL was not found\n    </BODY></HTML>\n  Help, SSLSessionReq: \n    HTTP/1.1 400 Bad Request\n    Date: Mon, 07 Dec 2026 19:41:13 GMT\n    Connection: close\n    Content-type: text/html\n    <HTML><HEAD><TITLE>400 Bad Request</TITLE></HEAD>\n    <BODY><H1>400 Bad Request</H1>\n    Unsupported method\n    </BODY></HTML>\n  RTSPRequest, Socks5: \n    HTTP/1.1 400 Bad Request\n    Date: Mon, 07 Dec 2026 19:40:53 GMT\n    Connection: close\n    Content-type: text/html\n    <HTML><HEAD><TITLE>400 Bad Request</TITLE></HEAD>\n    <BODY><H1>400 Bad Request</H1>\n    Unsupported method\n    </BODY></HTML>",
+            "http-title": "404 Not Found"
+          }
+        }
+      ]
+    },
+    {
+      "name": "lab-db",
+      "ip": "10.66.40.10",
+      "zone": "secure",
+      "gateway": "10.66.40.254",
+      "service": "core-db",
+      "labels": {
+        "com.docker.compose.config-hash": "a0f6fd7682745709cbeea67912879f34f83340d3ff9a6af8f853d59f613937f4",
+        "com.docker.compose.container-number": "1",
+        "com.docker.compose.depends_on": "",
+        "com.docker.compose.image": "sha256:e5f8ac607c7d44a0da3a42712a3e978b75fb1757e9f3e1488cd0cca4dbec76e9",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project": "cyberlab",
+        "com.docker.compose.project.config_files": "/Users/swarajdeshmukh4249gmail.com/Projects/Adaptive-Cyber-Attack-Graph-Self-Healing-Network-Simulator/lab/compose.yaml",
+        "com.docker.compose.project.working_dir": "/Users/swarajdeshmukh4249gmail.com/Projects/Adaptive-Cyber-Attack-Graph-Self-Healing-Network-Simulator/lab",
+        "com.docker.compose.replace": "lab-db",
+        "com.docker.compose.service": "db",
+        "com.docker.compose.version": "5.5.0",
+        "lab.gateway": "10.66.40.254",
+        "lab.service": "core-db",
+        "lab.zone": "secure"
+      },
+      "components": [
+        {
+          "name": "postgresql",
+          "version": "17.12",
+          "cpe": "cpe:2.3:a:postgresql:postgresql:17.12:*:*:*:*:*:*:*",
+          "port": 5432
+        }
+      ],
+      "services": [
+        {
+          "ip": "10.66.40.10",
+          "port": 5432,
+          "name": "postgresql",
+          "product": "PostgreSQL DB",
+          "version": "9.6.0 or later",
+          "scripts": {}
+        }
+      ]
+    },
+    {
+      "name": "lab-db-replica",
+      "ip": "10.66.40.11",
+      "zone": "secure",
+      "gateway": "10.66.40.254",
+      "service": "core-db-standby",
+      "labels": {
+        "com.docker.compose.config-hash": "bbbeb681d10b758543f49174bb631de4a1c4efa1ff49c7acfa2545e6bd7ec0c5",
+        "com.docker.compose.container-number": "1",
+        "com.docker.compose.depends_on": "db:service_healthy:false",
+        "com.docker.compose.image": "sha256:e5f8ac607c7d44a0da3a42712a3e978b75fb1757e9f3e1488cd0cca4dbec76e9",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project": "cyberlab",
+        "com.docker.compose.project.config_files": "/Users/swarajdeshmukh4249gmail.com/Projects/Adaptive-Cyber-Attack-Graph-Self-Healing-Network-Simulator/lab/compose.yaml",
+        "com.docker.compose.project.working_dir": "/Users/swarajdeshmukh4249gmail.com/Projects/Adaptive-Cyber-Attack-Graph-Self-Healing-Network-Simulator/lab",
+        "com.docker.compose.service": "db-replica",
+        "com.docker.compose.version": "5.5.0",
+        "lab.gateway": "10.66.40.254",
+        "lab.service": "core-db-standby",
+        "lab.zone": "secure"
+      },
+      "components": [
+        {
+          "name": "postgresql",
+          "version": "17.12",
+          "cpe": "cpe:2.3:a:postgresql:postgresql:17.12:*:*:*:*:*:*:*",
+          "port": 5432
+        }
+      ],
+      "services": [
+        {
+          "ip": "10.66.40.11",
+          "port": 5432,
+          "name": "postgresql",
+          "product": "PostgreSQL DB",
+          "version": "9.6.0 or later",
+          "scripts": {}
+        }
+      ]
+    }
+  ],
+  "reachability": [
+    {
+      "src": "lab-attacker",
+      "dst": "lab-web",
+      "port": 3000
+    },
+    {
+      "src": "lab-db",
+      "dst": "lab-db-replica",
+      "port": 5432
+    },
+    {
+      "src": "lab-db-replica",
+      "dst": "lab-db",
+      "port": 5432
+    },
+    {
+      "src": "lab-files",
+      "dst": "lab-db",
+      "port": 5432
+    },
+    {
+      "src": "lab-files",
+      "dst": "lab-db-replica",
+      "port": 5432
+    },
+    {
+      "src": "lab-web",
+      "dst": "lab-files",
+      "port": 22
+    },
+    {
+      "src": "lab-web",
+      "dst": "lab-files",
+      "port": 8080
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "host": "lab-files",
+      "port": 22,
+      "kind": "ssh_password",
+      "title": "SSH accepts password logins",
+      "technique": "T1110.001",
+      "p": 0.3,
+      "p_source": "analyst prior",
+      "evidence": {
+        "auth_methods": "Supported authentication methods: publickey password keyboard-interactive"
+      }
+    },
+    {
+      "id": "F02",
+      "host": "lab-web",
+      "port": 3000,
+      "kind": "insecure_app",
+      "title": "OWASP Juice Shop 20.5.0: Deliberately vulnerable web application (OWASP training target)",
+      "technique": "T1190",
+      "p": 0.9,
+      "p_source": "analyst prior",
+      "evidence": {
+        "component": "juice_shop",
+        "version": "20.5.0",
+        "source": "credentialed inventory"
+      }
+    },
+    {
+      "id": "F03",
+      "host": "lab-files",
+      "port": 22,
+      "kind": "cve",
+      "title": "openssh 10.0p2: 3 network CVE(s) with high C/I impact",
+      "technique": "T1210",
+      "p": 0.89631,
+      "p_source": "EPSS (max over matching CVEs)",
+      "evidence": {
+        "cpe": "cpe:2.3:a:openbsd:openssh:10.0:p2:*:*:*:*:*:*",
+        "cves_matched": 26,
+        "cves_relevant": 3,
+        "top": [
+          {
+            "id": "CVE-2026-123158",
+            "cvss": 8.1,
+            "epss": 0.89631
+          },
+          {
+            "id": "CVE-2026-35385",
+            "cvss": 7.5,
+            "epss": 0.00642
+          },
+          {
+            "id": "CVE-2026-60002",
+            "cvss": 7.7,
+            "epss": 0.00449
+          }
+        ]
+      }
+    },
+    {
+      "id": "F04",
+      "host": "lab-files",
+      "port": 5432,
+      "kind": "stored_credential",
+      "title": "pgpass credential for 'bankapp' at /home/ops/.pgpass opens lab-db:5432",
+      "technique": "T1552.001",
+      "p": 0.9,
+      "p_source": "analyst prior",
+      "evidence": {
+        "file": "/home/ops/.pgpass",
+        "user": "bankapp",
+        "grants": "lab-db:5432"
+      }
+    }
+  ],
+  "graph": {
+    "start": [
+      "exec:lab-attacker"
+    ],
+    "nodes": [
+      "access:lab-db:5432",
+      "exec:lab-attacker",
+      "exec:lab-db",
+      "exec:lab-db-replica",
+      "exec:lab-files",
+      "exec:lab-web",
+      "goal"
+    ],
+    "edges": [
+      {
+        "src": "exec:lab-web",
+        "dst": "exec:lab-files",
+        "p": 0.89631,
+        "technique": "T1210",
+        "finding": "F03",
+        "p_source": "EPSS (max over matching CVEs)"
+      },
+      {
+        "src": "exec:lab-attacker",
+        "dst": "exec:lab-web",
+        "p": 0.9,
+        "technique": "T1190",
+        "finding": "F02",
+        "p_source": "analyst prior"
+      },
+      {
+        "src": "exec:lab-files",
+        "dst": "access:lab-db:5432",
+        "p": 0.9,
+        "technique": "T1552.001",
+        "finding": "F04",
+        "p_source": "analyst prior"
+      },
+      {
+        "src": "exec:lab-db",
+        "dst": "access:lab-db:5432",
+        "p": 1.0,
+        "technique": "local",
+        "finding": null,
+        "p_source": "certain"
+      },
+      {
+        "src": "exec:lab-db",
+        "dst": "goal",
+        "p": 1.0,
+        "technique": "local",
+        "finding": null,
+        "p_source": "certain"
+      },
+      {
+        "src": "access:lab-db:5432",
+        "dst": "goal",
+        "p": 1.0,
+        "technique": "local",
+        "finding": null,
+        "p_source": "certain"
+      },
+      {
+        "src": "exec:lab-db-replica",
+        "dst": "goal",
+        "p": 1.0,
+        "technique": "local",
+        "finding": null,
+        "p_source": "certain"
+      }
+    ]
+  },
+  "paths": [
+    {
+      "probability": 0.726,
+      "nodes": [
+        "exec:lab-attacker",
+        "exec:lab-web",
+        "exec:lab-files",
+        "access:lab-db:5432",
+        "goal"
+      ],
+      "steps": [
+        {
+          "src": "exec:lab-attacker",
+          "dst": "exec:lab-web",
+          "p": 0.9,
+          "technique": "T1190",
+          "finding": "F02",
+          "p_source": "analyst prior"
+        },
+        {
+          "src": "exec:lab-web",
+          "dst": "exec:lab-files",
+          "p": 0.89631,
+          "technique": "T1210",
+          "finding": "F03",
+          "p_source": "EPSS (max over matching CVEs)"
+        },
+        {
+          "src": "exec:lab-files",
+          "dst": "access:lab-db:5432",
+          "p": 0.9,
+          "technique": "T1552.001",
+          "finding": "F04",
+          "p_source": "analyst prior"
+        },
+        {
+          "src": "access:lab-db:5432",
+          "dst": "goal",
+          "p": 1.0,
+          "technique": "local",
+          "finding": null,
+          "p_source": "certain"
+        }
+      ]
+    }
+  ],
+  "most_probable": {
+    "probability": 0.726,
+    "steps": [
+      {
+        "src": "exec:lab-attacker",
+        "dst": "exec:lab-web",
+        "p": 0.9,
+        "technique": "T1190",
+        "finding": "F02",
+        "p_source": "analyst prior"
+      },
+      {
+        "src": "exec:lab-web",
+        "dst": "exec:lab-files",
+        "p": 0.89631,
+        "technique": "T1210",
+        "finding": "F03",
+        "p_source": "EPSS (max over matching CVEs)"
+      },
+      {
+        "src": "exec:lab-files",
+        "dst": "access:lab-db:5432",
+        "p": 0.9,
+        "technique": "T1552.001",
+        "finding": "F04",
+        "p_source": "analyst prior"
+      },
+      {
+        "src": "access:lab-db:5432",
+        "dst": "goal",
+        "p": 1.0,
+        "technique": "local",
+        "finding": null,
+        "p_source": "certain"
+      }
+    ]
+  },
+  "chokepoints": [
+    "lab-web",
+    "lab-files"
+  ]
+}

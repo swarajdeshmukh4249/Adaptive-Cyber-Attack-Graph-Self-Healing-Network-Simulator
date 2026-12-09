@@ -1,0 +1,156 @@
+{
+  "generated_at": "2026-12-09T14:02:05.521Z",
+  "heal": true,
+  "attack_start": "2026-12-09T14:01:56.969Z",
+  "attack_breached": true,
+  "valid": true,
+  "detected": true,
+  "mttd_s": 1.73,
+  "detections": [
+    {
+      "orig": "lab-attacker",
+      "resp": "lab-web",
+      "resp_port": 3000,
+      "end": 1796824918.699262,
+      "resp_bytes": 2940
+    },
+    {
+      "orig": "lab-web",
+      "resp": "lab-files",
+      "resp_port": 22,
+      "end": 1796824920.072427,
+      "resp_bytes": 10876
+    },
+    {
+      "orig": "lab-web",
+      "resp": "lab-files",
+      "resp_port": 22,
+      "end": 1796824921.506225,
+      "resp_bytes": 10860
+    },
+    {
+      "orig": "lab-files",
+      "resp": "lab-db",
+      "resp_port": 5432,
+      "end": 1796824922.846864,
+      "resp_bytes": 2468
+    }
+  ],
+  "actions": [
+    {
+      "action": "quarantine",
+      "host": "lab-web",
+      "ip": "10.66.20.10",
+      "ok": true
+    },
+    {
+      "action": "quarantine",
+      "host": "lab-files",
+      "ip": "10.66.30.10",
+      "ok": true
+    },
+    {
+      "action": "failover_db",
+      "was_standby": false,
+      "now_primary": true,
+      "rows_on_standby": "500",
+      "ok": true
+    },
+    {
+      "action": "redeploy",
+      "host": "lab-web",
+      "service": "web",
+      "ok": true
+    },
+    {
+      "action": "redeploy",
+      "host": "lab-files",
+      "service": "files",
+      "ok": true
+    },
+    {
+      "action": "verify",
+      "web_foothold": false,
+      "reached_db": false,
+      "ok": true
+    }
+  ],
+  "timeline": [
+    {
+      "t": "2026-12-09T14:01:56.969Z",
+      "event": "attack_started"
+    },
+    {
+      "t": "2026-12-09T14:02:04.102Z",
+      "event": "attack_outcome",
+      "reached_db": true
+    },
+    {
+      "t": "2026-12-09T14:02:05.521Z",
+      "event": "attack_detected",
+      "flows": 4,
+      "mttd_s": 1.73,
+      "on": [
+        "lab-db",
+        "lab-files",
+        "lab-web"
+      ]
+    },
+    {
+      "t": "2026-12-09T14:02:05.522Z",
+      "event": "response_planned",
+      "quarantine": [
+        "lab-web",
+        "lab-files"
+      ],
+      "failover": "lab-db -> lab-db-replica"
+    },
+    {
+      "t": "2026-12-09T14:02:08.526Z",
+      "event": "approval",
+      "approved": true,
+      "mode": "auto",
+      "wait_s": 3.0
+    },
+    {
+      "t": "2026-12-09T14:02:08.940Z",
+      "event": "quarantined",
+      "host": "lab-web"
+    },
+    {
+      "t": "2026-12-09T14:02:09.294Z",
+      "event": "quarantined",
+      "host": "lab-files"
+    },
+    {
+      "t": "2026-12-09T14:02:11.599Z",
+      "event": "db_failed_over",
+      "standby_serving": true
+    },
+    {
+      "t": "2026-12-09T14:02:12.554Z",
+      "event": "redeployed",
+      "host": "lab-web"
+    },
+    {
+      "t": "2026-12-09T14:02:13.307Z",
+      "event": "redeployed",
+      "host": "lab-files"
+    },
+    {
+      "t": "2026-12-09T14:02:13.307Z",
+      "event": "response_complete",
+      "mttr_s": 14.61
+    },
+    {
+      "t": "2026-12-09T14:02:32.238Z",
+      "event": "verified",
+      "contained": true,
+      "reached_db": false
+    }
+  ],
+  "approval_wait_s": 3.0,
+  "mttr_s": 14.61,
+  "contained": true,
+  "retained_access": false
+}
