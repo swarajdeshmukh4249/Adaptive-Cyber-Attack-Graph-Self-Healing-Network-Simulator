@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HACKIAN — The Proof</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#f6f0e4;--dim:#c9bfa9;--faint:#8c8168;--acc:#ffe3a3;--red:#ff7a6b;--line:rgba(255,255,255,.14);
+    --sans:"Hanken Grotesk",ui-sans-serif,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#0b0a06;color:var(--ink);font-family:var(--sans);overflow-x:hidden;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+  .spacer{height:760vh}
+  #gl{position:fixed;inset:0;z-index:1;display:block}
+  .overlay{position:fixed;inset:0;z-index:5;pointer-events:none}
+  .pe{pointer-events:auto}
+  .top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:18px;padding:24px 32px;font-size:13.5px}
+  .back{color:var(--dim);cursor:pointer}.back:hover{color:var(--ink)}
+  .chapter{margin-left:auto;font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--faint);text-transform:uppercase}
+  .chapter b{color:var(--acc)}
+  .step{position:absolute;max-width:440px;opacity:0;transition:opacity .6s cubic-bezier(.4,0,.2,1),transform .6s cubic-bezier(.4,0,.2,1);will-change:opacity,transform}
+  .step .tag{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--acc);text-transform:uppercase;margin-bottom:14px}
+  .step h2{font-size:clamp(32px,4.4vw,60px);font-weight:700;letter-spacing:-.02em;line-height:1.03}
+  .step p{margin-top:16px;color:var(--dim);font-size:16px;line-height:1.6}
+  .step .sig{margin-top:18px;font-family:var(--mono);font-size:12.5px;color:var(--faint)}
+  .step .sig b{color:var(--ink)}
+  .step .num{font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:10px;letter-spacing:.1em}
+  .p-center{left:50%;top:48%;transform:translate(-50%,-42%);text-align:center;max-width:660px}
+  .p-center.on{transform:translate(-50%,-50%)}
+  .p-tl{left:6vw;top:17vh;transform:translateY(16px)}.p-tl.on{transform:translateY(0)}
+  .p-right{right:6vw;top:50%;text-align:right;transform:translate(0,-42%)}.p-right.on{transform:translate(0,-50%)}
+  .p-left{left:6vw;top:50%;transform:translate(0,-42%)}.p-left.on{transform:translate(0,-50%)}
+  .p-br{right:6vw;bottom:14vh;text-align:right;transform:translateY(16px);max-width:540px}.p-br.on{transform:translateY(0)}
+  .p-clow{left:50%;bottom:15vh;transform:translate(-50%,16px);text-align:center;max-width:580px}.p-clow.on{transform:translate(-50%,0)}
+  .step.on{opacity:1}
+  .p-right p,.p-br p{margin-left:auto}
+  .ledger{margin-top:20px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px 28px}
+  .p-br .ledger{justify-items:end}
+  .stat .v{font-family:var(--mono);font-size:30px;font-weight:500;color:var(--acc);line-height:1;letter-spacing:-.02em}
+  .stat .k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;margin-top:7px}
+  .progress{position:absolute;right:30px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px}
+  .progress i{width:2px;height:22px;background:rgba(255,255,255,.14);border-radius:2px;transition:background .3s,height .3s}
+  .progress i.on{background:var(--acc);height:34px;box-shadow:0 0 14px var(--acc)}
+  .endcard{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .6s;text-align:center}
+  .endcard>div{position:relative;padding:48px 40px;border-radius:24px;background:radial-gradient(ellipse 62% 70% at 50% 50%, rgba(11,10,6,.92), rgba(11,10,6,.55) 60%, rgba(11,10,6,0) 100%)}
+  .endcard h3{font-size:clamp(30px,4vw,56px);font-weight:700;letter-spacing:-.02em;text-shadow:0 2px 30px rgba(0,0,0,.8)}
+  .endcard p{margin-top:14px;color:#e4d9c2;font-size:16px;max-width:480px;margin:14px auto 0;line-height:1.6}
+  .endcard .row{margin-top:30px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:40px;font-size:14px;font-weight:600;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer}
+  .pill.solid{background:var(--ink);color:#0b0a06;border-color:var(--ink)}
+  .pill:hover{background:rgba(255,255,255,.12)}.pill.solid:hover{background:#fff}
+  .scrollcue{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--faint);transition:opacity .4s}
+  .veil{position:fixed;inset:0;z-index:20;background:#fff6e2;pointer-events:none;transition:opacity 1.1s ease-out}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="overlay">
+  <div class="top">
+    <div class="back pe" onclick="location.href='/mirage.html'">← All mirages</div>
+    <div class="chapter">Mirage 06 — <b>The Proof</b></div>
+  </div>
+  <div class="stage">
+    <div class="step p-center" data-i="0">
+      <div class="tag">Mirage 06 · The Proof</div>
+      <h2>Resilience is a claim until it&rsquo;s measured.</h2>
+      <p>The network broke one attack and healed itself. Impressive once — meaningless if it can&rsquo;t be repeated. So we do the only honest thing: we run the attack again, and again, and we count.</p>
+    </div>
+    <div class="step p-tl" data-i="1">
+      <div class="num">01 — The Re-attack</div>
+      <div class="tag">Same adversary · replayed</div>
+      <h2>Knock again.</h2>
+      <p>The same playbook that once got in is loaded and fired at the healed network — not a softer version, not a different route. The exact sequence that worked before.</p>
+      <div class="sig"><b>playbook</b> identical · attempts: continuous</div>
+    </div>
+    <div class="step p-right" data-i="2">
+      <div class="num">02 — Held at the Wall</div>
+      <div class="tag">Initial access · denied</div>
+      <h2>The door it used is gone.</h2>
+      <p>Every probe breaks against the perimeter and burns out before it reaches anything. The exposure that let it in has been closed — so the first move simply fails.</p>
+      <div class="sig"><b>initial access</b> blocked · 0 footholds</div>
+    </div>
+    <div class="step p-left" data-i="3">
+      <div class="num">03 — Caught on the Move</div>
+      <div class="tag">Lateral movement · denied</div>
+      <h2>Nowhere left to run.</h2>
+      <p>On the rare probe that lands, detection fires in under a second and containment follows before the next hop — the same reflex, every single time, with no human in the loop.</p>
+      <div class="sig"><b>detection</b> &lt; 1s · contained before spread</div>
+    </div>
+    <div class="step p-br" data-i="4">
+      <div class="num">04 — The Ledger</div>
+      <div class="tag">Measured, not asserted</div>
+      <h2>The numbers.</h2>
+      <p>Not a demo &mdash; a distribution. Across hundreds of replayed episodes, the outcome holds within tight bounds.</p>
+      <div class="ledger">
+        <div class="stat"><div class="v" data-to="0.9" data-dec="1" data-suf="s">0.0s</div><div class="k">Median detection</div></div>
+        <div class="stat"><div class="v" data-to="1.8" data-dec="1" data-suf="s">0.0s</div><div class="k">Median containment</div></div>
+        <div class="stat"><div class="v" data-to="0" data-dec="0" data-suf="B">0B</div><div class="k">Data exfiltrated</div></div>
+        <div class="stat"><div class="v" data-to="100" data-dec="0" data-suf="%">0%</div><div class="k">Breaches contained</div></div>
+      </div>
+    </div>
+    <div class="step p-clow" data-i="5">
+      <div class="num">05 — The Verdict</div>
+      <div class="tag">Across 200 episodes</div>
+      <h2>Not luck. A property.</h2>
+      <p>Repeat it two hundred times and the network holds two hundred times. What began as a dark eclipse ends as a measured fact: this system detects, contains, fails over and heals — on its own, and on the record.</p>
+      <div class="sig"><b>200 episodes</b> · 95% CI · breach never completes</div>
+    </div>
+  </div>
+  <div class="progress" id="progress"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="endcard" id="endcard">
+    <div>
+      <h3>The network holds.</h3>
+      <p>You&rsquo;ve walked the whole loop — breach, watch, quarantine, failover, healing, proof. The eclipse is still there, quiet, watching. Step back through it whenever you like.</p>
+      <div class="row">
+        <span class="pill solid pe" onclick="location.href='/mirage.html'">Return to the eclipse →</span>
+        <span class="pill pe" onclick="location.href='/mirage.html'">← All mirages</span>
+      </div>
+    </div>
+  </div>
+  <div class="scrollcue" id="scrollcue">SCROLL TO TEST IT ↓</div>
+</div>
+<div class="veil" id="veil"></div>
+<div class="spacer"></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+const canvas=document.getElementById('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.setClearColor(0x0b0a06,1);
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x0b0a06,0.0085);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,500);
+scene.add(new THREE.AmbientLight(0x241f12,1.3));
+
+// --- PBR sand terrain far below the shield, tinted to this mirage's palette (gold) ---
+const dzTex=new THREE.TextureLoader();
+function dzLoad(u,srgb){ const t=dzTex.load(u); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(26,26); t.anisotropy=8; if(srgb) t.colorSpace=THREE.SRGBColorSpace; return t; }
+const dzMat=new THREE.MeshStandardMaterial({ map:dzLoad('sand-tex/sand_diff.jpg',true), normalMap:dzLoad('sand-tex/sand_nor.jpg',false), roughnessMap:dzLoad('sand-tex/sand_rough.jpg',false), roughness:1.0, metalness:0.0, fog:true, color:new THREE.Color(0.34,0.30,0.22), normalScale:new THREE.Vector2(2.4,2.4) });
+function dzFbm(x,y){ let s=0,a=0.5,fx=x,fy=y; for(let i=0;i<4;i++){ s+=a*((Math.sin(fx*1.3+fy*0.7)*0.5+0.5)*(Math.sin(fy*1.1-fx*0.5)*0.5+0.5)); fx*=2.03; fy*=2.03; a*=0.5; } return s; }
+const dzGeo=new THREE.PlaneGeometry(460,460,240,240);
+{ const p=dzGeo.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i),y=p.getY(i); p.setZ(i,(dzFbm(x*0.028,y*0.028)*4.2+dzFbm(x*0.08+3.0,y*0.08+3.0)*1.2)); } dzGeo.computeVertexNormals(); }
+const dzSand=new THREE.Mesh(dzGeo,dzMat); dzSand.rotation.x=-Math.PI/2; dzSand.position.y=-14.0; scene.add(dzSand);
+const dzSun=new THREE.DirectionalLight(new THREE.Color(1.0,0.90,0.68), 2.7); dzSun.position.set(-42,16,58); dzSun.target.position.set(0,-14,0); scene.add(dzSun); scene.add(dzSun.target);
+
+const GOLD=new THREE.Color(1.0,0.89,0.639), RED=new THREE.Color(1.0,0.478,0.420);
+const R=12;
+
+const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(3.0,1),new THREE.MeshBasicMaterial({color:0xffe3a3}));
+scene.add(crown);
+const crownWire=new THREE.Mesh(new THREE.IcosahedronGeometry(3.8,1),new THREE.MeshBasicMaterial({color:0xffe3a3,wireframe:true,transparent:true,opacity:0.3}));
+scene.add(crownWire);
+scene.add(new THREE.PointLight(0xffe3a3,34,120));
+
+const ring=new THREE.Mesh(new THREE.TorusGeometry(R,0.07,12,120),
+  new THREE.MeshBasicMaterial({color:0xffe3a3,transparent:true,opacity:0.35}));
+ring.rotation.x=Math.PI/2; scene.add(ring);
+const ring2=new THREE.Mesh(new THREE.TorusGeometry(R,0.05,12,120),
+  new THREE.MeshBasicMaterial({color:0xffe3a3,transparent:true,opacity:0.25})); scene.add(ring2);
+const SH=16, shields=[];
+const shGeo=new THREE.SphereGeometry(0.42,12,12);
+for(let i=0;i<SH;i++){ const a=i/SH*Math.PI*2;
+  const m=new THREE.Mesh(shGeo,new THREE.MeshBasicMaterial({color:0xffe3a3,transparent:true,opacity:0.5}));
+  m.position.set(Math.cos(a)*R,0,Math.sin(a)*R); scene.add(m);
+  shields.push({m,a,flare:0}); }
+
+const NP=22, probes=[];
+const pGeo=new THREE.SphereGeometry(0.3,8,8);
+function spawnDir(){ const a=Math.random()*Math.PI*2, el=(Math.random()-0.5)*0.5;
+  return new THREE.Vector3(Math.cos(a)*Math.cos(el),Math.sin(el),Math.sin(a)*Math.cos(el)); }
+for(let i=0;i<NP;i++){ const m=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({color:0xff7a6b,transparent:true}));
+  scene.add(m); probes.push({m,dir:spawnDir(),t:Math.random(),spd:0.26+Math.random()*0.2}); }
+
+const NB=24, bursts=[];
+const bGeo=new THREE.SphereGeometry(0.16,6,6), bMat=new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true});
+for(let i=0;i<NB;i++){ const m=new THREE.Mesh(bGeo,bMat.clone()); m.visible=false; scene.add(m); bursts.push({m,life:0,vel:new THREE.Vector3()}); }
+let burstI=0;
+function burst(at){ for(let k=0;k<3;k++){ const b=bursts[burstI]; burstI=(burstI+1)%NB;
+  b.m.position.copy(at); b.m.visible=true; b.life=1; b.vel.copy(spawnDir()).multiplyScalar(0.3+Math.random()*0.4); } }
+
+const ST=420, stp=new Float32Array(ST*3);
+for(let i=0;i<ST;i++){ stp[i*3]=(Math.random()-0.5)*260; stp[i*3+1]=(Math.random()-0.5)*120; stp[i*3+2]=(Math.random()-0.5)*260; }
+const stg=new THREE.BufferGeometry(); stg.setAttribute('position',new THREE.BufferAttribute(stp,3));
+scene.add(new THREE.Points(stg,new THREE.PointsMaterial({color:0x7a7050,size:0.12,transparent:true,opacity:0.5})));
+
+const comp=new EffectComposer(renderer);
+comp.addPass(new RenderPass(scene,camera));
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.9,0.7,0.15));
+
+let tScroll=0,cScroll=0;
+function onScroll(){ const max=document.body.scrollHeight-innerHeight; tScroll=max>0?Math.min(1,Math.max(0,scrollY/max)):0; }
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
+const steps=[...document.querySelectorAll('.step')], prog=[...document.querySelectorAll('.progress i')];
+const endcard=document.getElementById('endcard'), scrollcue=document.getElementById('scrollcue');
+const STEP_AT=[0.0,0.14,0.30,0.46,0.62,0.77];
+
+let ledgerDone=false;
+function runLedger(){ if(ledgerDone) return; ledgerDone=true;
+  document.querySelectorAll('.ledger .v').forEach(el=>{
+    const to=parseFloat(el.dataset.to), dec=+el.dataset.dec, suf=el.dataset.suf||''; const dur=1100, t0=performance.now();
+    (function tick(now){ const p=Math.min(1,(now-t0)/dur); const e=1-Math.pow(1-p,3);
+      el.textContent=(to*e).toFixed(dec)+suf; if(p<1) requestAnimationFrame(tick); })(t0); }); }
+
+const clock=new THREE.Clock();
+function loop(){
+  requestAnimationFrame(loop);
+  const t=clock.getElapsedTime();
+  cScroll+=(tScroll-cScroll)*0.07;
+  const rad=THREE.MathUtils.lerp(52,26,cScroll), ry=THREE.MathUtils.lerp(28,9,cScroll), th=0.4+cScroll*1.3;
+  camera.position.set(Math.cos(th)*rad, ry, Math.sin(th)*rad); camera.lookAt(0,0,0);
+  crown.scale.setScalar(1+Math.sin(t*2)*0.04); crownWire.rotation.y+=0.004; crownWire.rotation.x+=0.002;
+  ring.rotation.z+=0.0015; ring2.rotation.x=Math.PI/2+Math.sin(t*0.3)*0.4; ring2.rotation.y+=0.002;
+  for(const p of probes){ p.t+=p.spd*0.016;
+    if(p.t>=1){ const hit=p.dir.clone().multiplyScalar(R); burst(hit);
+      const pa=Math.atan2(p.dir.z,p.dir.x); let best=0,bd=9;
+      for(let i=0;i<SH;i++){ let d=Math.abs(((shields[i].a-pa+Math.PI)%(Math.PI*2))-Math.PI); if(d<bd){bd=d;best=i;} }
+      shields[best].flare=1;
+      p.dir=spawnDir(); p.t=0; p.spd=0.26+Math.random()*0.2;
+    }
+    const r=THREE.MathUtils.lerp(42,R,p.t); p.m.position.copy(p.dir).multiplyScalar(r);
+    p.m.material.opacity=0.5+0.5*p.t; p.m.scale.setScalar(0.6+0.5*p.t);
+  }
+  for(const s of shields){ s.flare*=0.9; s.m.material.opacity=0.42+s.flare*0.58; s.m.scale.setScalar(1+s.flare*1.4);
+    s.m.material.color.copy(GOLD).lerp(new THREE.Color(1,1,1),s.flare*0.5); }
+  for(const b of bursts){ if(b.life>0){ b.life-=0.05; b.m.position.add(b.vel); b.vel.multiplyScalar(0.92);
+    b.m.material.opacity=b.life; b.m.scale.setScalar(0.4+(1-b.life)*0.8); if(b.life<=0) b.m.visible=false; } }
+  STEP_AT.forEach((at,i)=>{ const on=cScroll>=at-0.015 && (i===STEP_AT.length-1?cScroll<0.9:cScroll<STEP_AT[i+1]-0.015);
+    steps[i].classList.toggle('on',on); prog[i].classList.toggle('on',on); if(i===4 && on) runLedger(); });
+  endcard.style.opacity=cScroll>0.92?1:0; endcard.style.pointerEvents=cScroll>0.93?'auto':'none';
+  scrollcue.style.opacity=cScroll<0.04?1:0;
+  comp.render();
+}
+addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight); comp.setSize(innerWidth,innerHeight); });
+loop();
+requestAnimationFrame(()=>{ document.getElementById('veil').style.opacity='0'; });
+setTimeout(()=>{ const v=document.getElementById('veil'); if(v) v.remove(); },1300);
+</script>
+</body>
+</html>

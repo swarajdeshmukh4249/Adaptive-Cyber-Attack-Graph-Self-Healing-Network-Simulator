@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HACKIAN — Pitch Deck</title>
+<style>
+  :root{
+    --ink:#f4f1ea; --dim:#8a8f99; --faint:#5a5f68; --line:rgba(255,255,255,.1);
+    --red:#ff5a52; --amber:#ffb454; --blue:#6fb7ff; --green:#5fe3a1; --violet:#b79cff;
+    --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#050507;color:var(--ink);font-family:var(--sans);overflow:hidden;
+    letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+  .deck{height:100vh;width:100vw;position:relative}
+  .slide{position:absolute;inset:0;padding:6vh 7vw;display:none;flex-direction:column;
+    justify-content:center;opacity:0;transition:opacity .35s ease}
+  .slide.on{display:flex;opacity:1}
+  .glow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .slide>*{position:relative;z-index:1}
+
+  .brand{position:fixed;top:26px;left:34px;font-weight:800;font-size:14px;letter-spacing:.16em;z-index:3;color:var(--ink)}
+  .pager{position:fixed;bottom:22px;right:34px;font-family:var(--mono);font-size:12px;color:var(--faint);z-index:3}
+  .hint{position:fixed;bottom:22px;left:34px;font-family:var(--mono);font-size:11px;color:var(--faint);z-index:3}
+  .kicker{font-family:var(--mono);font-size:13px;letter-spacing:.28em;color:var(--dim);margin-bottom:18px;text-transform:uppercase}
+  h1{font-size:clamp(44px,7vw,104px);font-weight:800;line-height:.96;letter-spacing:-.02em}
+  h2{font-size:clamp(32px,4.4vw,60px);font-weight:800;line-height:1.02;margin-bottom:26px}
+  h3{font-size:22px;font-weight:700;margin-bottom:8px}
+  p{font-size:clamp(16px,1.5vw,20px);color:var(--dim);line-height:1.55;max-width:48ch}
+  .big{font-size:clamp(20px,2vw,26px);color:var(--ink);line-height:1.5;max-width:30ch}
+  .lead{font-size:clamp(18px,1.8vw,24px);color:var(--ink);max-width:40ch;line-height:1.5}
+  strong{color:var(--ink);font-weight:700}
+  .sub{color:var(--dim);font-size:16px;margin-top:22px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:46px;align-items:center}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:10px}
+  .card{border:1px solid var(--line);border-radius:16px;padding:22px 24px;background:rgba(255,255,255,.015)}
+  .card h3{font-size:17px}
+  .card p{font-size:14.5px}
+
+  ul{list-style:none;display:flex;flex-direction:column;gap:14px;margin-top:8px}
+  li{font-size:clamp(16px,1.6vw,21px);color:var(--dim);line-height:1.4;padding-left:26px;position:relative;max-width:52ch}
+  li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:2px;background:var(--accent,var(--green))}
+  li strong{color:var(--ink)}
+
+  .mono{font-family:var(--mono);font-size:clamp(12px,1.15vw,15px);line-height:2.0;color:var(--dim)}
+  .mono .t{color:var(--violet);display:inline-block;min-width:96px}
+  .mono .r{color:var(--red)} .mono .g{color:var(--green)} .mono .a{color:var(--amber)} .mono .b{color:var(--blue)}
+
+  .pipe{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;font-family:var(--mono);font-size:14px}
+  .node{border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:var(--ink);background:rgba(255,255,255,.02)}
+  .arr{color:var(--faint)}
+
+  .stat{display:flex;gap:46px;margin-top:8px;flex-wrap:wrap}
+  .stat .n{font-size:clamp(40px,5vw,72px);font-weight:800;line-height:1}
+  .stat .l{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.1em;margin-top:8px}
+
+  .abrow{margin-top:14px;max-width:760px}
+  .abrow .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:14px;color:var(--dim);margin:14px 0 6px}
+  .bar{height:16px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:9px}
+
+  .title-wrap h1 span{color:var(--green)}
+  .note{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:28px;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<div class="brand">HACKIAN</div>
+<div class="glow" id="glow"></div>
+<div class="deck" id="deck">
+
+  <!-- 1 TITLE -->
+  <section class="slide title-wrap">
+    <div class="kicker">Autonomous Cyber Defense · Live Lab</div>
+    <h1>The network that <span>heals itself.</span></h1>
+    <p style="margin-top:26px">Adaptive Cyber Attack Graph &amp; Self-Healing Network Simulator — a real container lab that detects an intrusion and contains it on its own, with the evidence to prove the healing is what makes the difference.</p>
+    <div class="note">Presented by [ YOUR NAME ] · [ COURSE / DATE ]</div>
+  </section>
+
+  <!-- 2 PROBLEM -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--red)">The problem</div>
+    <h2>Detection isn't defense.</h2>
+    <div class="grid2">
+      <p>By the time a human analyst reviews an alert, the attacker has already pivoted from the web server to the file server to the database. Mean time to <em>respond</em> in industry is measured in <strong>hours to days</strong>. The crown jewels are gone long before anyone clicks "isolate".</p>
+      <ul style="--accent:var(--red)">
+        <li>Alerts pile up faster than people can act</li>
+        <li>Manual containment is slow and error-prone</li>
+        <li>Isolating a server also takes its business down</li>
+        <li><strong>The gap is response, not detection.</strong></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3 THESIS -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--green)">Our idea</div>
+    <h2>Close the loop — automatically.</h2>
+    <p class="lead">A network that <strong>detects, decides, and heals itself</strong> in seconds: quarantine the compromised hosts, fail the database over to a hot replica so the business stays up, rebuild the hosts clean — then re-test to prove the attacker is locked out.</p>
+    <p class="sub">And — crucially — we <strong>measured</strong> whether the self-healing actually changes the outcome, instead of just claiming it works.</p>
+  </section>
+
+  <!-- 4 ARCHITECTURE -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--blue)">What we built</div>
+    <h2>A real system, three parts.</h2>
+    <div class="pipe">
+      <span class="node">Live container lab</span><span class="arr">&rarr;</span>
+      <span class="node">Traffic &rarr; ML detector</span><span class="arr">&rarr;</span>
+      <span class="node">Risk on attack graph</span><span class="arr">&rarr;</span>
+      <span class="node">Response playbooks</span>
+    </div>
+    <div class="grid3">
+      <div class="card"><h3 style="color:var(--blue)">The lab</h3><p>6 Docker containers in 4 firewalled zones. Real services, real attacks, real containment. Not a simulation.</p></div>
+      <div class="card"><h3 style="color:var(--amber)">The detector</h3><p>An ML model trained on real captured traffic, flagging intrusions on behavioural flow features.</p></div>
+      <div class="card"><h3 style="color:var(--green)">The responder</h3><p>Quarantine via firewall, database failover, rebuild — gated by a human-approval step.</p></div>
+    </div>
+  </section>
+
+  <!-- 5 THE LAB -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--blue)">Show &amp; tell · 1</div>
+    <h2>The lab is real.</h2>
+    <div class="grid2">
+      <div class="mono">
+        lab-attacker&nbsp;&nbsp;&nbsp;<span class="g">Up (healthy)</span><br>
+        lab-router&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="g">Up (healthy)</span><br>
+        lab-web&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="g">Up (healthy)</span><br>
+        lab-files&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="g">Up (healthy)</span><br>
+        lab-db&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="g">Up (healthy)</span><br>
+        lab-db-replica&nbsp;<span class="g">Up (healthy)</span>
+      </div>
+      <ul style="--accent:var(--blue)">
+        <li><strong>attacker</strong> · 10.66.10.0/24</li>
+        <li><strong>dmz</strong> — web app · 10.66.20.0/24</li>
+        <li><strong>internal</strong> — file server · 10.66.30.0/24</li>
+        <li><strong>secure</strong> — database + replica · 10.66.40.0/24</li>
+        <li>IP masquerade <strong>off</strong> — no host can reach the internet</li>
+      </ul>
+    </div>
+    <div class="note">LIVE: docker ps  &rarr;  six containers, routed zones</div>
+  </section>
+
+  <!-- 6 ATTACK -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--red)">The attack</div>
+    <h2>A real kill chain to the database.</h2>
+    <div class="mono">
+      <span class="t">T1046</span> attacker &rarr; web&nbsp;&nbsp;&nbsp;port scan the web host<br>
+      <span class="t">T1190</span> attacker &rarr; web&nbsp;&nbsp;&nbsp;<span class="r">auth-bypass &rarr; foothold</span><br>
+      <span class="t">T1078</span> web &rarr; files&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ssh in as "ops"<br>
+      <span class="t">T1552.001</span> web &rarr; files&nbsp;read DB credential from ~/.pgpass<br>
+      <span class="t">T1005</span> files &rarr; db&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="r">read 500 rows of bank.accounts</span><br>
+      <span class="r">&rarr; reached_db = TRUE &nbsp; (data stolen)</span>
+    </div>
+    <p class="sub">Mapped to real MITRE ATT&amp;CK techniques — this is how breaches actually unfold.</p>
+  </section>
+
+  <!-- 7 DETECTOR -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--amber)">The trained model</div>
+    <h2>An honest ML detector.</h2>
+    <div class="stat">
+      <div><div class="n" style="color:var(--amber)">99.8%</div><div class="l">ACCURACY · 5-FOLD CV</div></div>
+      <div><div class="n" style="color:var(--green)">100%</div><div class="l">ATTACK RECALL</div></div>
+      <div><div class="n" style="color:var(--blue)">444</div><div class="l">REAL FLOWS · 24 ATK / 420 BENIGN</div></div>
+      <div><div class="n" style="color:var(--ink)">1</div><div class="l">FALSE POSITIVE</div></div>
+    </div>
+    <ul style="--accent:var(--amber);margin-top:34px">
+      <li>Behavioural flow features — bytes, packets, TCP flags. <strong>Not</strong> IP matching.</li>
+      <li>Raises an incident on the anomaly score <strong>alone</strong> — it never peeks at ground truth.</li>
+      <li>Shipped as a real artifact: <strong>detector.joblib</strong> (367 KB).</li>
+    </ul>
+  </section>
+
+  <!-- 8 SELF-HEAL -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--green)">The response</div>
+    <h2>Detect &rarr; contain &rarr; heal, in seconds.</h2>
+    <div class="mono">
+      <span class="a">DETECT</span>&nbsp;&nbsp;&nbsp;anomaly flagged &nbsp; <span class="a">mttd = 1.7s</span><br>
+      <span class="b">QUARANTINE</span> cut web + files off at the router firewall<br>
+      <span class="b">FAILOVER</span>&nbsp;&nbsp;database &rarr; hot replica &nbsp; <span class="g">business stays up</span><br>
+      <span class="g">REBUILD</span>&nbsp;&nbsp;&nbsp;redeploy web + files clean<br>
+      <span class="g">VERIFY</span>&nbsp;&nbsp;&nbsp;&nbsp;re-run the attack &rarr; <span class="g">foothold DENIED · CONTAINED</span><br>
+      <span class="g">&rarr; mttr = 14.6s</span>
+    </div>
+    <p class="sub">8 business services fail over to standby hosts — isolating a server no longer means downtime.</p>
+  </section>
+
+  <!-- 9 PROOF A/B -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--green)">The proof</div>
+    <h2>Does the healing actually matter?</h2>
+    <div class="abrow">
+      <div class="lab"><span>HEALING OFF</span><span>attacker keeps DB access — <strong style="color:var(--red)">100%</strong> of runs</span></div>
+      <div class="bar"><i style="width:100%;background:var(--red)"></i></div>
+      <div class="lab"><span>HEALING ON</span><span>attacker keeps DB access — <strong style="color:var(--green)">0%</strong> of runs</span></div>
+      <div class="bar"><i style="width:3%;background:var(--green)"></i></div>
+    </div>
+    <p class="sub">5 trials per mode · 95% confidence intervals · same attack, same detector —<br>the <strong>only</strong> difference is the self-healing. MTTD 1.7s · MTTR 13.8s.</p>
+  </section>
+
+  <!-- 10 INTEGRITY -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--violet)">Why the numbers are believable</div>
+    <h2>We stopped the demo from cheating.</h2>
+    <ul style="--accent:var(--violet)">
+      <li><strong>No grading its own homework</strong> — benign activities are engineered to look almost identical to attacks, so the detector has to earn its score.</li>
+      <li><strong>No peeking</strong> — the detector acts on the anomaly score alone, so false positives cost real availability.</li>
+      <li><strong>No free defence</strong> — response is gated by a SOC approval delay; false isolations count against a budget.</li>
+      <li><strong>Error bars, not just means</strong> — every figure is a mean with a 95% CI and real-time MTTD/MTTR.</li>
+    </ul>
+  </section>
+
+  <!-- 11 LIVE DEMO -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--green)">Live demo</div>
+    <h1 style="font-size:clamp(40px,6vw,88px)">Let's watch it<br>heal itself.</h1>
+    <p class="big" style="margin-top:24px">One command runs the whole story — attack, detect, quarantine, failover, rebuild, proof.</p>
+    <div class="note">&rarr; switch to terminal: <span style="color:var(--ink)">./demo.sh</span></div>
+  </section>
+
+  <!-- 12 LIMITS -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--amber)">Honest limitations</div>
+    <h2>What we'd do next.</h2>
+    <ul style="--accent:var(--amber)">
+      <li><strong>Small sample</strong> — 5 trials, 24 attack flows; the 0%-vs-100% gap is clear, but wider trials would tighten the intervals.</li>
+      <li><strong>Single topology</strong> — the detector generalises within this lab; cross-network generalisation is future work.</li>
+      <li><strong>More attack diversity</strong> — add new kill chains and adversary techniques.</li>
+      <li><strong>From lab to production</strong> — real networks are messier; this proves the mechanism, not a deployment.</li>
+    </ul>
+  </section>
+
+  <!-- 13 CLOSE -->
+  <section class="slide title-wrap">
+    <div class="kicker" style="color:var(--green)">In one line</div>
+    <h1>A real intrusion,<br><span>detected and healed —</span><br>with the proof.</h1>
+    <div class="stat" style="margin-top:34px">
+      <div><div class="n" style="color:var(--amber)">1.7s</div><div class="l">TO DETECT</div></div>
+      <div><div class="n" style="color:var(--green)">14s</div><div class="l">TO HEAL</div></div>
+      <div><div class="n" style="color:var(--red)">100%&rarr;0%</div><div class="l">BREACH RATE, OFF &rarr; ON</div></div>
+    </div>
+    <div class="note">Thank you · questions welcome</div>
+  </section>
+
+</div>
+<div class="pager" id="pager">1 / 13</div>
+<div class="hint">&larr; &rarr; or Space to navigate · F for fullscreen</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const glow=document.getElementById('glow'), pager=document.getElementById('pager');
+  const tints=['rgba(95,227,161,.07)','rgba(255,90,82,.07)','rgba(95,227,161,.07)','rgba(111,183,255,.07)',
+    'rgba(111,183,255,.07)','rgba(255,90,82,.08)','rgba(255,180,84,.07)','rgba(95,227,161,.08)',
+    'rgba(95,227,161,.10)','rgba(183,156,255,.07)','rgba(95,227,161,.08)','rgba(255,180,84,.07)','rgba(95,227,161,.09)'];
+  let i=0;
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+    glow.style.background=`radial-gradient(70% 60% at 72% 40%, ${tints[i]||'transparent'}, transparent 72%)`;
+    pager.textContent=`${i+1} / ${slides.length}`;
+  }
+  function next(){ show(i+1); } function prev(){ show(i-1); }
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){ e.preventDefault(); next(); }
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); prev(); }
+    else if(e.key==='Home'){ show(0); } else if(e.key==='End'){ show(slides.length-1); }
+    else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  });
+  addEventListener('click',e=>{ if(e.clientX < innerWidth*0.28) prev(); else next(); });
+  show(0);
+</script>
+</body>
+</html>

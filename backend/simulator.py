@@ -12,6 +12,7 @@ from typing import Dict, List, Optional, Set
 
 from .attack_graph import AttackGraph
 from .blockchain import AuditChain
+from .console import PLAYS, Scorecard, options_for
 from .ml import ModelSuite
 from .network import Network
 from .services import ServiceLayer
@@ -38,6 +39,8 @@ ACTIONS = {
     "restart": "Restart affected services",
     "patch": "Apply virtual patch (predicted target)",
     "failover": "Shift workload to a standby server",
+    "dismiss": "Alert closed as benign by the analyst",
+    "monitor": "Keep under observation, no containment",
 }
 
 # Compromising either core banking node is a critical breach.
@@ -65,14 +68,33 @@ PRIV_LABELS = {0: "none", 1: "user", 2: "admin"}
 # false-positive isolation with a real availability cost.
 ALERT_THRESHOLD = 0.6
 
+# After an analyst resolves an alert without quarantining the host, the same host is
+# not re-alerted for this many ticks (5 minutes of simulated time). Standard alert
+# suppression -- and it makes the evidence meaningful: a genuinely compromised host
+# comes back with a HIGHER score once the window lapses, while benign activity decays
+# below the threshold and never returns.
+SUPPRESS_TICKS = 10
+
 
 class Simulator:
     def __init__(self, seed: int = 7, train: bool = True, models: Optional[ModelSuite] = None) -> None:
         self.seed = seed
         self.models = models or ModelSuite()
-        self.auto_heal = True
+        self.response_mode = "auto"   # auto | manual | off
         self.scenario = "apt"
         self.reset(seed, retrain=train and not self.models.trained)
+
+    # ---------------------------------------------------------------- response mode
+    # `auto_heal` is kept as a property so the experiment harness, the API and the
+    # dashboard toggle all keep working unchanged while `response_mode` adds the
+    # third option (hand the incident to a human instead).
+    @property
+    def auto_heal(self) -> bool:
+        return self.response_mode == "auto"
+
+    @auto_heal.setter
+    def auto_heal(self, on: bool) -> None:
+        self.response_mode = "auto" if on else "off"
 
     # ================================================================== setup
     def reset(self, seed: Optional[int] = None, retrain: bool = False, scenario: Optional[str] = None) -> None:
@@ -111,6 +133,11 @@ class Simulator:
         self.drift = getattr(self, "drift", 0.0)
         self.latency = getattr(self, "latency", RESPONSE_LATENCY)
         self.threshold = getattr(self, "threshold", ALERT_THRESHOLD)
+        self.response_mode = getattr(self, "response_mode", "auto")
+        self.soc = Scorecard()
+        self.resolved: deque = deque(maxlen=30)
+        self.suppressed: Dict[str, int] = {}
+        self.alert_count: Dict[str, int] = {}
         for h in self.net.hosts.values():
             h.priv = 2 if h.kind == "attacker" else 0
         self._refresh_graph_ctx()
@@ -144,7 +171,14 @@ class Simulator:
     # ================================================================== controls
     def set_config(self, auto_heal: Optional[bool] = None, model: Optional[str] = None,
                    latency: Optional[int] = None, threshold: Optional[float] = None,
-                   drift: Optional[float] = None) -> None:
+                   drift: Optional[float] = None, response_mode: Optional[str] = None) -> None:
+        if response_mode in ("auto", "manual", "off"):
+            self.response_mode = response_mode
+            self._log("config", {
+                "auto": "Response mode -> automatic playbook",
+                "manual": "Response mode -> manual: incidents now wait for an analyst decision",
+                "off": "Response mode -> off: nothing will be contained",
+            }[response_mode])
         if auto_heal is not None:
             self.auto_heal = bool(auto_heal)
             self._log("config", f"Auto self-healing {'enabled' if self.auto_heal else 'disabled'}")
@@ -211,8 +245,12 @@ class Simulator:
         if self._detect(flows):
             phase = "detect"
         self._predict()
-        if self.auto_heal and self._respond():
-            phase = "respond"
+        if self.response_mode == "auto":
+            if self._respond():
+                phase = "respond"
+        elif self.response_mode == "manual":
+            if self._offer():
+                phase = "triage"
         if self._recover():
             phase = "recover"
         self._workload_tick()
@@ -516,12 +554,16 @@ class Simulator:
                 continue
             if h.status not in ("normal", "compromised"):
                 continue  # already isolated or being rebuilt
+            if self.tick < self.suppressed.get(n, 0):
+                continue  # analyst resolved this recently; alert is suppressed
             # The SOC acts on the anomaly score ALONE -- it cannot see whether the
             # host is truly compromised. A wrong call here isolates a healthy host
             # and costs real availability, exactly as it would in production.
             truly = h.status == "compromised"
+            self.alert_count[n] = self.alert_count.get(n, 0) + 1
             inc = {
                 "node": n, "detected": self.tick, "stage": "triage", "actions": [],
+                "repeat": self.alert_count[n],
                 "true_positive": truly, "score": self.anomaly[n],
                 "acts_at": self.tick + self.latency,
                 # re-imaging a workstation is quicker than rebuilding a server
@@ -610,6 +652,7 @@ class Simulator:
         self.chain.add("RESPONSE_" + action.upper(), {"node": inc["node"], "detail": detail}, self.tick)
 
     def _respond(self) -> bool:
+        """Automatic playbook: every incident past its approval delay is actioned."""
         acted = False
         for n, inc in list(self.incidents.items()):
             if inc["stage"] != "triage":
@@ -617,39 +660,54 @@ class Simulator:
             # SOC approval delay: the response is not instantaneous
             if self.tick < inc["acts_at"]:
                 continue
-            h = self.net.hosts[n]
+            if inc["true_positive"]:
+                self._tp_response(inc, full=True)
+            else:
+                self._fp_isolate(inc)
+            acted = True
+        return acted
 
-            if not inc["true_positive"]:
-                # --- false positive: a healthy host gets pulled off the network.
-                h.status = "isolated"
-                inc["stage"] = "false_positive"
-                inc["responded"] = self.tick
-                self.stats["fp_isolations"] += 1
-                self._act(inc, "isolate",
-                          f"{h.label} quarantined on a false alarm (anomaly {inc['score']:.2f})")
-                self._log("respond", f"FALSE POSITIVE: {h.label} isolated although it was clean")
-                self._decide("defence", f"isolate {h.label} (false positive)",
-                             "the detector could not tell this benign activity from an attack; "
-                             "a healthy host is now offline and the cost is counted against availability",
-                             {"node": n, "score": inc["score"],
-                              "criticality": h.criticality})
-                self.chain.add("FALSE_POSITIVE_ISOLATION",
-                               {"node": n, "score": inc["score"]}, self.tick)
-                acted = True
-                continue
+    def _fp_isolate(self, inc: dict) -> None:
+        """A healthy host is pulled off the network because the detector was wrong."""
+        n = inc["node"]
+        h = self.net.hosts[n]
+        h.status = "isolated"
+        inc["stage"] = "false_positive"
+        inc["responded"] = self.tick
+        self.stats["fp_isolations"] += 1
+        self._act(inc, "isolate",
+                  f"{h.label} quarantined on a false alarm (anomaly {inc['score']:.2f})")
+        self._log("respond", f"FALSE POSITIVE: {h.label} isolated although it was clean")
+        self._decide("defence", f"isolate {h.label} (false positive)",
+                     "the detector could not tell this benign activity from an attack; "
+                     "a healthy host is now offline and the cost is counted against availability",
+                     {"node": n, "score": inc["score"],
+                      "criticality": h.criticality})
+        self.chain.add("FALSE_POSITIVE_ISOLATION",
+                       {"node": n, "score": inc["score"]}, self.tick)
 
-            # --- true positive: contain, cut paths, patch ahead of the attacker
-            before_paths = self.ag.count_simple_paths()
-            before_edges = [e for e in self.ag.edges.values() if n in (e["source"], e["target"])]
-            preds = [p["node"] for p in self.prediction]
-            h.status = "isolated"
-            h.priv = 0
-            self._act(inc, "isolate", f"{h.label} quarantined from the network")
-            self._decide("defence", f"isolate {h.label}",
-                         f"confirmed compromise; isolating removes "
-                         f"{len(before_edges)} attack edge(s) from the graph",
-                         {"node": n, "edges_removed": len(before_edges),
-                          "latency_ticks": self.tick - inc["detected"]})
+    def _tp_response(self, inc: dict, full: bool = True) -> None:
+        """Contain a real intrusion.
+
+        `full` runs the whole playbook: block the source IP, firewall the predicted
+        next hop, patch it pre-emptively and cut back-end links. With `full=False`
+        the host is only quarantined -- what an analyst choosing "isolate host only"
+        gets, leaving the attacker's other routes open.
+        """
+        n = inc["node"]
+        h = self.net.hosts[n]
+        before_paths = self.ag.count_simple_paths()
+        before_edges = [e for e in self.ag.edges.values() if n in (e["source"], e["target"])]
+        preds = [p["node"] for p in self.prediction]
+        h.status = "isolated"
+        h.priv = 0
+        self._act(inc, "isolate", f"{h.label} quarantined from the network")
+        self._decide("defence", f"isolate {h.label}",
+                     f"confirmed compromise; isolating removes "
+                     f"{len(before_edges)} attack edge(s) from the graph",
+                     {"node": n, "edges_removed": len(before_edges),
+                      "latency_ticks": self.tick - inc["detected"]})
+        if full:
             atk = self.net.hosts["attacker"]
             if atk.ip not in self.net.blocked_ips:
                 self.net.blocked_ips.add(atk.ip)
@@ -671,18 +729,16 @@ class Simulator:
                 if other and not self.net.hosts[other].infra and not self.net.is_cut(a, b):
                     self.net.cut_link(a, b)
                     self._act(inc, "reroute", f"Back-end link {a} <-> {b} disabled, traffic rerouted")
-            self.ag.rebuild()
-            self.stats["tp_isolations"] += 1
-            self.before_after = {
-                "node": n, "label": h.label, "tick": self.tick,
-                "before": {"paths": before_paths, "edges": before_edges},
-                "after": {"paths": self.ag.count_simple_paths(),
-                          "edges": [e for e in self.ag.edges.values() if n in (e["source"], e["target"])]},
-            }
-            inc["stage"] = "responded"
-            inc["responded"] = self.tick
-            acted = True
-        return acted
+        self.ag.rebuild()
+        self.stats["tp_isolations"] += 1
+        self.before_after = {
+            "node": n, "label": h.label, "tick": self.tick,
+            "before": {"paths": before_paths, "edges": before_edges},
+            "after": {"paths": self.ag.count_simple_paths(),
+                      "edges": [e for e in self.ag.edges.values() if n in (e["source"], e["target"])]},
+        }
+        inc["stage"] = "responded"
+        inc["responded"] = self.tick
 
     def _recover(self) -> bool:
         acted = False
@@ -729,6 +785,145 @@ class Simulator:
                 del self.incidents[n]
                 acted = True
         return acted
+
+    # ------------------------------------------------------- manual mode (SOC console)
+    def _offer(self) -> bool:
+        """Hand every incident past its approval delay to the analyst and wait.
+
+        Nothing is contained here. The adversary keeps taking its turn each tick,
+        so hesitation has a cost that shows up in the run, not just in the score.
+        """
+        pending = False
+        for n, inc in self.incidents.items():
+            if inc["stage"] == "triage" and self.tick >= inc["acts_at"]:
+                inc["stage"] = "awaiting"
+                inc["offered_at"] = self.tick
+                self._log("respond",
+                          f"{self.net.hosts[n].label} is queued for an analyst decision")
+            if inc["stage"] == "awaiting":
+                inc["waited"] = self.tick - inc.get("offered_at", self.tick)
+                pending = True
+        return pending
+
+    def analyst_action(self, node: str, play: str) -> dict:
+        """Apply the analyst's chosen play to one queued incident and grade it."""
+        inc = self.incidents.get(node)
+        if inc is None or inc["stage"] != "awaiting":
+            return {"ok": False, "error": "no incident is awaiting a decision on that host"}
+        if play not in PLAYS:
+            return {"ok": False, "error": f"unknown action '{play}'"}
+
+        h = self.net.hosts[node]
+        waited = self.tick - inc.get("offered_at", self.tick)
+        call = self.soc.record(inc, play, h, self.tick, waited,
+                               n_services=len(self.svc.homed_on(node)))
+        self._decide("analyst", f"{PLAYS[play]['label']} on {h.label}",
+                     f"chosen by the analyst on an anomaly score of {inc['score']:.2f} "
+                     f"after {waited} tick(s) in the queue; {call['why']}",
+                     {"node": node, "play": play, "score": inc["score"],
+                      "waited": waited, "verdict": call["verdict"]})
+        self.chain.add("ANALYST_DECISION",
+                       {"node": node, "play": play, "score": inc["score"],
+                        "verdict": call["verdict"]}, self.tick)
+
+        if play == "escalate":
+            self._tp_response(inc, full=True) if inc["true_positive"] else self._fp_isolate(inc)
+        elif play == "isolate":
+            self._tp_response(inc, full=False) if inc["true_positive"] else self._fp_isolate(inc)
+        elif play == "contain":
+            self._analyst_contain(inc)
+        elif play == "patch":
+            self._analyst_patch(inc)
+        elif play == "dismiss":
+            self._analyst_dismiss(inc)
+
+        return {"ok": True, "call": call}
+
+    def _analyst_contain(self, inc: dict) -> None:
+        """Firewall the host's onward route but leave it running: no downtime, no eviction."""
+        n = inc["node"]
+        h = self.net.hosts[n]
+        target = next((p["node"] for p in self.prediction if p["node"] != n), None)
+        if target:
+            rule = self.net.add_rule("deny", n, target, f"analyst containment of {n}", self.tick)
+            self._act(inc, "firewall",
+                      f"Rule #{rule.id}: deny {n} -> {target}; {h.label} stays online")
+            self.ag.rebuild()
+        else:
+            self._act(inc, "monitor", f"No onward route to deny from {h.label}; left under watch")
+        self._close_incident(inc, "contained")
+
+    def _analyst_patch(self, inc: dict) -> None:
+        """Close the open vulnerabilities but leave the host in service."""
+        n = inc["node"]
+        h = self.net.hosts[n]
+        vulns = h.open_vulns()
+        for v in vulns:
+            v.patched = True
+        self._act(inc, "patch",
+                  f"{len(vulns)} vulnerability(ies) patched on {h.label}; host left in service")
+        self.ag.rebuild()
+        self._close_incident(inc, "patched")
+
+    def _analyst_dismiss(self, inc: dict) -> None:
+        """Close the alert untouched. Correct on a false alarm, a gift on a real one."""
+        h = self.net.hosts[inc["node"]]
+        self._act(inc, "dismiss", f"Alert on {h.label} closed as benign")
+        self._close_incident(inc, "dismissed")
+
+    def _close_incident(self, inc: dict, outcome: str) -> None:
+        """Resolve an incident without quarantine.
+
+        The evidence is deliberately NOT wiped -- only suppressed for a window. A host
+        that really is compromised keeps accumulating anomaly and comes back with a
+        stronger score, tagged as a repeat; benign activity decays below the threshold
+        and never returns. The gap in between is the attacker's free run, which is
+        exactly the cost of guessing wrong.
+        """
+        n = inc["node"]
+        inc["stage"] = outcome
+        inc["responded"] = self.tick
+        self.suppressed[n] = self.tick + SUPPRESS_TICKS
+        self.resolved.appendleft({
+            "tick": self.tick, "node": n, "label": self.net.hosts[n].label,
+            "outcome": outcome, "score": inc["score"],
+        })
+        self.incidents.pop(n, None)
+
+    def console_state(self) -> dict:
+        """Everything the SOC console panel needs, with ground truth withheld."""
+        queue = []
+        for n, inc in self.incidents.items():
+            if inc["stage"] != "awaiting":
+                continue
+            h = self.net.hosts[n]
+            pred = self.prediction[0]["node"] if self.prediction else None
+            queue.append({
+                "node": n,
+                "label": h.label,
+                "zone": h.zone,
+                "kind": h.kind,
+                "ip": h.ip,
+                "score": inc["score"],
+                "criticality": round(h.criticality, 2),
+                "detected": inc["detected"],
+                "waited": inc.get("waited", 0),
+                "repeat": inc.get("repeat", 1),
+                "history": [r for r in self.resolved if r["node"] == n][:3],
+                "evidence": inc.get("evidence"),
+                "services": [sv.label for sv in self.svc.homed_on(n)],
+                "predicted_next": self.net.hosts[pred].label if pred else None,
+                "options": options_for(inc, h, self.net.hosts[pred].label if pred else None),
+            })
+        queue.sort(key=lambda q: (-q["score"], -q["criticality"]))
+        return {
+            "mode": self.response_mode,
+            "queue": queue,
+            "pending": len(queue),
+            "scorecard": self.soc.to_dict(),
+            "resolved": list(self.resolved)[:12],
+            "plays": {k: {"label": v["label"], "short": v["short"]} for k, v in PLAYS.items()},
+        }
 
     def manual_heal(self, node: str) -> bool:
         h = self.net.hosts.get(node)
@@ -964,6 +1159,8 @@ class Simulator:
             "tick": self.tick,
             "phase": self.phase,
             "auto_heal": self.auto_heal,
+            "response_mode": self.response_mode,
+            "console": self.console_state(),
             "scenario": self.scenario,
             "scenarios": {k: v["name"] for k, v in SCENARIOS.items()},
             "campaign": None if not c else {
@@ -980,7 +1177,8 @@ class Simulator:
             "clock": self.clock(),
             "tick_seconds": TICK_SECONDS,
             "config": {"latency": self.latency, "threshold": self.threshold,
-                       "drift": self.drift, "auto_heal": self.auto_heal},
+                       "drift": self.drift, "auto_heal": self.auto_heal,
+                       "response_mode": self.response_mode},
             "privileges": {h.id: PRIV_LABELS[h.priv] for h in self.net.hosts.values() if h.priv},
             "kill_chain": KILL_CHAIN,
             "network": self.net.to_dict(),

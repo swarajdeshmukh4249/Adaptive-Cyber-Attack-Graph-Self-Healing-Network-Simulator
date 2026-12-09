@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HACKIAN — Samajh lo (Hinglish Explainer)</title>
+<style>
+  :root{
+    --ink:#f4f1ea; --dim:#9398a1; --faint:#5a5f68; --line:rgba(255,255,255,.1);
+    --red:#ff5a52; --amber:#ffb454; --blue:#6fb7ff; --green:#5fe3a1; --violet:#b79cff;
+    --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#050507;color:var(--ink);font-family:var(--sans);overflow:hidden;
+    letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+  .glow{position:fixed;inset:0;pointer-events:none;z-index:0;transition:background .5s ease}
+  .brand{position:fixed;top:24px;left:34px;font-weight:800;font-size:13px;letter-spacing:.16em;z-index:5}
+  .brand small{color:var(--faint);font-weight:500;letter-spacing:.12em;margin-left:10px}
+
+  .screen{position:fixed;inset:0;padding:11vh 8vw;display:flex;flex-direction:column;justify-content:center;z-index:1}
+  .num{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.22em;margin-bottom:12px}
+  .kick{font-family:var(--mono);font-size:14px;letter-spacing:.14em;color:var(--accent,var(--green));text-transform:uppercase;margin-bottom:16px}
+  h1{font-size:clamp(30px,4.3vw,58px);font-weight:800;line-height:1.04;margin-bottom:20px;max-width:20ch}
+  .analogy{font-size:clamp(17px,1.7vw,23px);color:var(--ink);line-height:1.5;max-width:42ch;
+    border-left:3px solid var(--accent,var(--green));padding-left:18px;margin-bottom:26px}
+  .analogy b{color:var(--accent,var(--green))}
+  ul{list-style:none;display:flex;flex-direction:column;gap:13px;max-width:60ch}
+  li{font-size:clamp(15px,1.45vw,19px);color:var(--dim);line-height:1.45;padding-left:24px;position:relative}
+  li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--accent,var(--green))}
+  li b{color:var(--ink)}
+  .tag{font-family:var(--mono);color:var(--accent,var(--green))}
+
+  .bar{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06);z-index:5}
+  .bar i{display:block;height:100%;width:0;background:var(--accent,var(--green));transition:width .25s linear}
+  .ctl{position:fixed;bottom:20px;left:34px;font-family:var(--mono);font-size:11px;color:var(--faint);z-index:5}
+  .pager{position:fixed;bottom:18px;right:34px;font-family:var(--mono);font-size:12px;color:var(--faint);z-index:5}
+  .play{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:5;font-family:var(--mono);
+    font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:20px;padding:6px 16px;background:rgba(255,255,255,.02);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="glow" id="glow"></div>
+<div class="brand">HACKIAN <small>SAMAJH LO · Hinglish Explainer</small></div>
+<div class="screen" id="screen"></div>
+<div class="play" id="play">&#9654; press P to auto-play like a video</div>
+<div class="ctl">&larr; &rarr; / click · P = play-pause · F = fullscreen</div>
+<div class="pager" id="pager"></div>
+<div class="bar"><i id="barfill"></i></div>
+
+<script>
+const C={red:'var(--red)',amber:'var(--amber)',blue:'var(--blue)',green:'var(--green)',violet:'var(--violet)'};
+const S=[
+ {k:"Shuruaat",a:C.green,t:"Yeh project kya hai?",
+  an:"Socho ek bank ka <b>smart security guard</b> — jo chor ko khud pakad le, uss kamre ko lock kare, important cheezein backup kamre mein shift kare, aur phir kamra saaf karke wapas khol de. Sab <b>automatic</b>, bina kisi insaan ke.",
+  p:["Hum ek chhota <b>nakli bank network</b> banate hain (computers ka group).",
+     "Ek <b>hacker</b> usme ghusne ki koshish karta hai.",
+     "Humara system attack ko <b>detect</b> karta hai aur network ko <b>khud theek</b> (self-heal) kar leta hai.",
+     "Aur sabse important — hum <b>measure</b> karte hain ki yeh healing sach me farak laati hai ya nahi."]},
+
+ {k:"Building block 1",a:C.blue,t:"Network kya hota hai?",
+  an:"Network = kaafi saare computers jo <b>aapas me baat</b> karte hain. Jaise ek bank me web-server, database, file-server — sab jude hote hain.",
+  p:["Har computer ka ek <b>address</b> hota hai (IP, jaise 10.66.20.10).",
+     "Ek hacker ek computer se doosre tak <b>jump</b> karta hai — isi ko hum rokna chahte hain.",
+     "Humare lab me aise 6 'computer' hain."]},
+
+ {k:"Building block 2",a:C.blue,t:"Zones aur Firewall",
+  an:"Network ko <b>alag-alag kamron (zones)</b> me baanta jaata hai. Beech me ek <b>firewall</b> (darwaaza) hota hai jo decide karta hai kaun-kaha ja sakta hai.",
+  p:["<b>attacker</b> zone — jahan se hacker aata hai",
+     "<b>dmz</b> — bahar-dikhne wala web app",
+     "<b>internal</b> — file server",
+     "<b>secure</b> — database (sabse keemti cheez, andar chhupi hui)",
+     "Humare network me koi bhi machine <b>internet tak nahi</b> pahunch sakti — bilkul sealed."]},
+
+ {k:"Building block 3",a:C.amber,t:"VM aur Container (Docker)",
+  an:"<b>Container</b> = ek chhota halka 'virtual computer' jo seconds me ban jaata hai. Humara pura bank network in containers se bana hai.",
+  p:["Pehle log poori <b>Virtual Machine (VM)</b> banate the — bhaari aur slow.",
+     "<b>Docker container</b> = VM ka chhota, fast version. Ek command me banta/mitta hai.",
+     "Hum <b>OrbStack</b> use karte hain containers chalane ke liye — yeh andar-andar ek chhoti Linux VM use karta hai (isiliye kahin 'VM' likha dikhta hai).",
+     "Matlab: jab hum 'host' ya 'machine' kehte hain — woh ek <b>container</b> hai."]},
+
+ {k:"Building block 4",a:C.blue,t:"The Lab — nakli bank network",
+  an:"Yeh 6 containers milke ek <b>practice bank</b> banate hain — real jaisa, par nakli. Isiliye hum isme safely hacking try kar sakte hain bina kisi ko nuksan pahunchaye.",
+  p:["<span class='tag'>lab-attacker</span> — hacker ki machine",
+     "<span class='tag'>lab-router</span> — firewall/darwaaza sab zones ke beech",
+     "<span class='tag'>lab-web</span> — bank ki website",
+     "<span class='tag'>lab-files</span> — file server",
+     "<span class='tag'>lab-db</span> + <span class='tag'>lab-db-replica</span> — database aur uska backup"]},
+
+ {k:"Building block 5",a:C.red,t:"Caldera kya hai? (aur hum kya use karte hain)",
+  an:"<b>Caldera</b> ek famous <b>automatic hacking tool</b> hai (MITRE ne banaya) — yeh attacker ka kaam khud karta hai, step by step.",
+  p:["Tumhare <b>design document</b> me Caldera likha hai — woh reference/plan tha.",
+     "Par tumhare <b>actual project</b> me tumne apna khud ka attacker banaya: <span class='tag'>campaign.py</span>.",
+     "Yeh wahi kaam karta hai — real attack commands chalata hai lab ke andar, har step ko label karke.",
+     "<b>Agar prof pooche:</b> 'Caldera design me tha, humne apna lightweight attacker likha jo same steps karta hai.' — yeh honest aur sahi jawaab hai."]},
+
+ {k:"Building block 6",a:C.violet,t:"MITRE ATT&CK aur T-codes",
+  an:"<b>MITRE ATT&CK</b> = duniya bhar ke hacking tareekon ki ek <b>dictionary</b>. Har technique ka ek code hota hai (jaise T1190).",
+  p:["<span class='tag'>T1046</span> — scanning (network ko taadna)",
+     "<span class='tag'>T1190</span> — web app ka exploit (login todna)",
+     "<span class='tag'>T1078</span> — churae hue account se login",
+     "<span class='tag'>T1552.001</span> — stored password churana",
+     "<span class='tag'>T1005</span> — database se data churana",
+     "In codes se prof ko turant pata chalta hai ki attack <b>real aur serious</b> hai."]},
+
+ {k:"The Attack",a:C.red,t:"Hacker andar kaise ghusta hai (kill chain)",
+  an:"Hacker ek-ek kadam karke andar badhta hai — bilkul real hacking jaisa. Isi raaste ko <b>kill chain</b> kehte hain.",
+  p:["1. Web server ko <b>scan</b> karta hai",
+     "2. Web login <b>tod</b> deta hai &rarr; andar ghus gaya (foothold)",
+     "3. File server me <b>ssh</b> se chala jaata hai",
+     "4. Wahan rakha <b>database password</b> chura leta hai",
+     "5. Database se <b>500 rows</b> customer data chura leta hai &rarr; <span style='color:var(--red)'>BREACH</span>"]},
+
+ {k:"The Brain",a:C.green,t:"Controller — pura dimaag",
+  an:"<b>Controller</b> = ek Python program jo tumhare <b>Mac pe</b> chalta hai. Yeh pura show chalata hai — lab ko dekhta hai, detector chalata hai, aur healing trigger karta hai.",
+  p:["Yeh lab ke <b>andar nahi</b> ghusta — <b>bahar se</b> Docker ke through control karta hai (isliye hacker ise chhoo nahi sakta).",
+     "Commands: <span class='tag'>campaign</span> (attack chalao), <span class='tag'>defend</span> (ek poora self-heal episode), <span class='tag'>evaluate</span> (A/B test).",
+     "Jab tum <span class='tag'>controller defend</span> chalate ho &mdash; yeh poori kahani <b>khud</b> chala deta hai."]},
+
+ {k:"The Sensor",a:C.amber,t:"Traffic 'flows' — detector ki aankhein",
+  an:"Network pe jo bhi data move hota hai, usse hum chhote records me todte hain — <b>flows</b>. (kisne kisko kitne bytes bheje, kaun se flags).",
+  p:["Har flow ke kuchh <b>numbers</b> hote hain: bytes, packets, TCP flags.",
+     "Yeh numbers detector ko diye jaate hain.",
+     "Important: detector sirf yeh <b>behaviour</b> dekhta hai — hacker ka IP yaad karke cheating nahi karta."]},
+
+ {k:"The Model",a:C.amber,t:"ML Detector — tumne jo model train kiya",
+  an:"Ek <b>machine-learning model</b> jo traffic dekh ke bolta hai: 'yeh attack hai ya normal?' Tumne isse <b>444 real examples</b> pe sikhaya.",
+  p:["444 flows = 24 attack + 420 normal, <b>5-fold cross-validation</b> se checked.",
+     "<b>99.8% accuracy</b>, aur har attack pakda (100% recall), sirf 1 galat alarm.",
+     "File disk pe maujood hai: <span class='tag'>detector.joblib</span> — yeh tumhari trained model hai.",
+     "Yeh <b>anomaly score</b> ke bharose incident raise karta hai — sach kabhi 'dekh' nahi sakta, isliye honest hai."]},
+
+ {k:"The Map",a:C.violet,t:"Attack Graph — khatron ka naksha",
+  an:"<b>Attack graph</b> ek map hai jo dikhata hai hacker <b>kahan-kahan</b> ja sakta hai, aur sabse <b>risky raasta</b> kaunsa hai database tak.",
+  p:["Real scan se banta hai (kaunsi machine me kaunsi kamzori hai).",
+     "Isse system ko pata chalta hai kis host ko bachana sabse zaroori hai.",
+     "File: <span class='tag'>attack_graph.json</span>."]},
+
+ {k:"Self-Heal · 1",a:C.blue,t:"Quarantine — hacked machine ko kaat do",
+  an:"Jaise doctor infected marez ko <b>alag</b> kar deta hai — waise hi hum hacked machine ka saara traffic firewall pe <b>drop</b> kar dete hain.",
+  p:["Router ke andar ek rulebook hota hai: <span class='tag'>nftables</span>.",
+     "Hacked host ka IP ek 'quarantine' list me daal dete hain &rarr; uska poora aana-jaana band.",
+     "Yahi 'containment' hai — hacker ab aage nahi badh sakta."]},
+
+ {k:"Self-Heal · 2",a:C.violet,t:"Failover — database backup pe shift",
+  an:"Agar database wali machine ko band karna pade, toh kaam na ruke — isiliye database <b>apne backup (replica)</b> pe shift ho jaata hai.",
+  p:["Database ka ek hot <b>replica</b> hamesha ready rehta hai.",
+     "Switch hote hi business <b>chalta rehta hai</b> — zero downtime.",
+     "Isi liye 'security' aur 'availability' dono bachte hain."]},
+
+ {k:"Self-Heal · 3",a:C.green,t:"Rebuild + Verify — saaf karke proof",
+  an:"Hacked container ko <b>delete</b> karke ek bilkul <b>naya, saaf</b> container bana dete hain. Phir wahi attack dobara chala ke <b>check</b> karte hain.",
+  p:["Purana (infected) container hata, naya clean container aaya.",
+     "Dobara attack karo &rarr; ab step 2 <b>FAIL</b> ho jaata hai (foothold denied).",
+     "<span style='color:var(--green)'>CONTAINED = TRUE</span> &rarr; network ne khud ko theek kar liya."]},
+
+ {k:"The Numbers",a:C.amber,t:"MTTD aur MTTR — kitni jaldi?",
+  an:"Do important ghadiyan: kitni jaldi <b>pakda</b> (MTTD) aur kitni jaldi <b>theek</b> hua (MTTR).",
+  p:["<b>MTTD</b> (Mean Time To Detect) &asymp; <b>1.7 second</b>.",
+     "<b>MTTR</b> (Mean Time To Recover) &asymp; <b>14 second</b>.",
+     "Insaan ghanton me react karta hai — yeh system <b>seconds</b> me."]},
+
+ {k:"The Proof",a:C.green,t:"A/B Test — asli saboot",
+  an:"Sabse important slide. Humne ek hi attack ko <b>do tareeke</b> se chalaya — healing OFF aur healing ON — aur result compare kiya.",
+  p:["<b>Healing OFF</b>: hacker har baar jeetta hai &rarr; DB access <b>100%</b>.",
+     "<b>Healing ON</b>: hacker kabhi nahi jeetta &rarr; DB access <b>0%</b>.",
+     "5-5 baar chalaya, 95% confidence ke saath.",
+     "Same attack, same detector — sirf <b>healing</b> ka farak. Yahi tumhara proof hai."]},
+
+ {k:"Trust",a:C.violet,t:"Numbers believable kyun hain?",
+  an:"Ek simulator ko aasani se 'flattering' banaya ja sakta hai. Humne jaan-boojh ke isse <b>cheat karne se roka</b>.",
+  p:["Normal activities ko attack jaisa dikhne wala banaya — taaki detector ko score <b>kamaana</b> pade.",
+     "Detector sach nahi dekh sakta — galat alarm ki keemat 'availability' me chukani padti hai.",
+     "Response free nahi — SOC approval delay lagta hai.",
+     "Har number ke saath <b>error bar (95% CI)</b> diya — sirf average nahi."]},
+
+ {k:"Recap",a:C.green,t:"Poora loop ek line me",
+  an:"Attack &rarr; Detect &rarr; Decide &rarr; Quarantine &rarr; Failover &rarr; Rebuild &rarr; Verify &rarr; Proof.",
+  p:["Ek real network, ek real attack, ek real ML detector, aur real automatic healing.",
+     "Sab kuchh measure kiya gaya — sirf claim nahi.",
+     "<b>Yeh hai tumhara pura project.</b>"]},
+
+ {k:"Tumhara kaam",a:C.green,t:"Demo me tumhe kya karna hai?",
+  an:"Bahut kam. Tum sirf <b>ek command</b> chalate ho — baaki sab khud chalta hai, tum bas <b>bolte</b> ja.",
+  p:["Terminal me: <span class='tag'>./demo.sh</span> &rarr; Enter dabate jao.",
+     "Yeh dikhayega: containers &rarr; trained model &rarr; live attack+heal &rarr; A/B proof.",
+     "Kuchh atak jaye toh fallback: <span class='tag'>demo-replay.html</span> ya GIF chala do.",
+     "Pura guide: <span class='tag'>docs/DEMO_RUNBOOK.md</span>. Bas! &#127919;"]},
+];
+
+const sc=document.getElementById('screen'), glow=document.getElementById('glow'),
+  pager=document.getElementById('pager'), barfill=document.getElementById('barfill'),
+  playEl=document.getElementById('play');
+let i=0, playing=false, timer=null, prog=null; const DUR=11000;
+
+function render(){
+  const s=S[i];
+  document.documentElement.style.setProperty('--accent', s.a);
+  sc.style.setProperty('--accent', s.a);
+  sc.innerHTML = `<div class="num">${String(i+1).padStart(2,'0')} / ${S.length}</div>`+
+    `<div class="kick" style="color:${s.a}">${s.k}</div>`+
+    `<h1>${s.t}</h1>`+
+    `<div class="analogy" style="--accent:${s.a}">${s.an}</div>`+
+    `<ul style="--accent:${s.a}">`+ s.p.map(x=>`<li>${x}</li>`).join('') +`</ul>`;
+  glow.style.background=`radial-gradient(62% 56% at 80% 38%, color-mix(in srgb, ${s.a} 10%, transparent), transparent 72%)`;
+  pager.textContent=`${i+1} / ${S.length}`;
+  barfill.style.background=s.a;
+}
+function go(n){ i=Math.max(0,Math.min(S.length-1,n)); render(); if(playing) restartProg(); }
+function next(){ if(i<S.length-1) go(i+1); else stop(); }
+function prev(){ go(i-1); }
+
+function restartProg(){
+  clearTimeout(timer); clearInterval(prog);
+  const start=Date.now();
+  barfill.style.width='0%';
+  prog=setInterval(()=>{ const p=Math.min(100,(Date.now()-start)/DUR*100); barfill.style.width=p+'%'; },100);
+  timer=setTimeout(next, DUR);
+}
+function play(){ playing=true; playEl.innerHTML='&#10073;&#10073; playing… (P to pause)'; restartProg(); }
+function stop(){ playing=false; playEl.innerHTML='&#9654; press P to auto-play like a video'; clearTimeout(timer); clearInterval(prog); barfill.style.width='0%'; }
+function toggle(){ playing?stop():play(); }
+
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); next(); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); prev(); }
+  else if(e.key==='p'||e.key==='P'){ toggle(); }
+  else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+});
+addEventListener('click',e=>{ if(e.target===playEl) return; if(e.clientX<innerWidth*0.26) prev(); else next(); });
+playEl.addEventListener('click',toggle);
+render();
+</script>
+</body>
+</html>

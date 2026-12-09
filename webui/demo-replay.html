@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HACKIAN — Incident Replay</title>
+<style>
+  :root{
+    --ink:#f4f1ea; --dim:#8a8f99; --line:rgba(255,255,255,.1);
+    --red:#ff5a52; --amber:#ffb454; --blue:#6fb7ff; --green:#5fe3a1; --violet:#b79cff;
+    --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#050507;color:var(--ink);font-family:var(--sans);overflow:hidden;
+    letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+  .wrap{height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:34px 46px 30px;position:relative}
+  .glow{position:fixed;inset:0;pointer-events:none;transition:background 1.2s ease;z-index:0}
+
+  /* header */
+  header{display:flex;align-items:center;justify-content:space-between;z-index:2}
+  .brand{font-weight:800;font-size:17px;letter-spacing:.14em}
+  .brand small{color:var(--dim);font-weight:500;letter-spacing:.18em;margin-left:14px;font-size:11px}
+  .clock{font-family:var(--mono);font-size:13px;color:var(--dim)}
+  .clock b{color:var(--ink)}
+
+  /* center */
+  .stage{position:relative;z-index:2;display:grid;grid-template-columns:1.25fr .95fr;gap:40px;align-items:center;min-height:0}
+  .phase{display:flex;flex-direction:column;justify-content:center}
+  .pnum{font-family:var(--mono);font-size:13px;color:var(--dim);letter-spacing:.3em}
+  .ptitle{font-size:clamp(40px,6vw,86px);font-weight:800;line-height:.98;margin:10px 0 14px;transition:color .5s ease}
+  .pdesc{font-size:16px;color:var(--dim);max-width:30ch;line-height:1.5}
+
+  /* log */
+  .log{font-family:var(--mono);font-size:13.5px;line-height:1.95;background:rgba(255,255,255,.015);
+    border:1px solid var(--line);border-radius:14px;padding:20px 22px;height:360px;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 30px 80px -40px #000}
+  .row{opacity:0;transform:translateY(6px);animation:in .4s forwards;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @keyframes in{to{opacity:1;transform:none}}
+  .tag{display:inline-block;min-width:92px;color:var(--dim)}
+  .ok{color:var(--green)} .bad{color:var(--red)} .warn{color:var(--amber)} .info{color:var(--blue)} .mut{color:var(--dim)}
+  .att{color:var(--violet)}
+
+  /* footer A/B */
+  .proof{z-index:2;display:flex;gap:40px;align-items:center;justify-content:center;
+    opacity:0;transition:opacity .8s ease;padding-top:6px}
+  .proof.on{opacity:1}
+  .ab{display:flex;flex-direction:column;gap:8px;min-width:260px}
+  .ab .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .bar{height:12px;border-radius:7px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;transition:width 1s ease}
+  .metrics{display:flex;gap:30px}
+  .metric{text-align:center}
+  .metric b{display:block;font-size:30px;font-weight:800}
+  .metric span{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em}
+  .divider{width:1px;height:52px;background:var(--line)}
+  .replay-note{position:fixed;bottom:12px;left:0;right:0;text-align:center;font-family:var(--mono);
+    font-size:10.5px;color:#55585f;letter-spacing:.14em;z-index:2}
+</style>
+</head>
+<body>
+  <div class="glow" id="glow"></div>
+  <div class="wrap">
+    <header>
+      <div class="brand">HACKIAN <small>LIVE SELF-HEAL · INCIDENT REPLAY</small></div>
+      <div class="clock">T+<b id="clk">00.00</b>s</div>
+    </header>
+
+    <div class="stage">
+      <div class="phase">
+        <div class="pnum" id="pnum">01 / 06</div>
+        <div class="ptitle" id="ptitle" style="color:var(--red)">The Breach</div>
+        <div class="pdesc" id="pdesc">An attacker walks the kill chain toward the bank's database.</div>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
+
+    <div class="proof" id="proof">
+      <div class="ab">
+        <div class="lab"><span>HEALING OFF</span><span id="offpct">attacker keeps DB access 100%</span></div>
+        <div class="bar"><i id="offbar" style="background:var(--red)"></i></div>
+        <div class="lab" style="margin-top:6px"><span>HEALING ON</span><span id="onpct">attacker keeps DB access 0%</span></div>
+        <div class="bar"><i id="onbar" style="background:var(--green)"></i></div>
+      </div>
+      <div class="divider"></div>
+      <div class="metrics">
+        <div class="metric"><b style="color:var(--amber)" id="m1">2.0</b><span>MTTD · s</span></div>
+        <div class="metric"><b style="color:var(--green)" id="m2">16</b><span>MTTR · s</span></div>
+        <div class="metric"><b style="color:var(--blue)" id="m3">100%</b><span>ATTACK RECALL</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="replay-note">REPLAY OF A REAL MEASURED EPISODE · 6 CONTAINERS · 5-TRIAL A/B · 95% CI</div>
+
+<script>
+// ---- real data from an actual `controller defend` run + evaluation.json ----
+const PHASES=[
+  {num:"01 / 06",title:"The Breach",color:"var(--red)",glow:"rgba(255,90,82,.10)",
+   desc:"An attacker walks the kill chain toward the bank's database.",
+   rows:[
+     ["T1046","att","lab-attacker -> lab-web:3000","port scan of the web host","mut",0.0],
+     ["T1190","att","lab-attacker -> lab-web:3000","web login exploit — auth bypass","bad",0.7,"foothold ok"],
+     ["T1078","att","lab-web -> lab-files:22","ssh to file server as ops","bad",1.4,"shell ok"],
+     ["T1552.001","att","lab-web -> lab-files:22","read DB credential from ~/.pgpass","bad",2.1,"cred ok"],
+     ["T1005","att","lab-files -> lab-db:5432","read bank.accounts","bad",2.8,"500 rows"],
+     ["BREACH","mut","attack_outcome","reached_db = TRUE","bad",3.4,"DATA STOLEN"],
+   ]},
+  {num:"02 / 06",title:"The Watch",color:"var(--amber)",glow:"rgba(255,180,84,.10)",
+   desc:"The ML sensor flags the intrusion on anomaly score alone — no peek at ground truth.",
+   rows:[
+     ["DETECT","warn","attack_detected","flows=4  mttd=2.01s","warn",0.3,"ANOMALY"],
+     ["RISK","warn","hosts flagged","lab-web · lab-files · lab-db","warn",0.9],
+   ]},
+  {num:"03 / 06",title:"The Quarantine",color:"var(--blue)",glow:"rgba(111,183,255,.10)",
+   desc:"Compromised hosts are cut off at the router firewall — even established sessions drop.",
+   rows:[
+     ["PLAN","info","response_planned","quarantine web + files","info",0.2],
+     ["SOC","mut","approval","approved — auto · wait 3.0s","mut",0.8],
+     ["ISOLATE","info","quarantined","host = lab-web","ok",1.6,"OFFLINE"],
+     ["ISOLATE","info","quarantined","host = lab-files","ok",2.1,"OFFLINE"],
+   ]},
+  {num:"04 / 06",title:"The Failover",color:"var(--violet)",glow:"rgba(183,156,255,.10)",
+   desc:"The database fails over to its hot replica — the business stays up, zero data lost.",
+   rows:[
+     ["FAILOVER","info","db_failed_over","standby_serving = TRUE","ok",0.4,"REPLICA LIVE"],
+   ]},
+  {num:"05 / 06",title:"The Healing",color:"var(--green)",glow:"rgba(95,227,161,.11)",
+   desc:"The compromised machines are rebuilt clean and returned to service.",
+   rows:[
+     ["REBUILD","info","redeployed","host = lab-web","ok",0.3,"CLEAN"],
+     ["REBUILD","info","redeployed","host = lab-files","ok",0.9,"CLEAN"],
+     ["DONE","mut","response_complete","mttr = 16.37s","ok",1.6],
+   ]},
+  {num:"06 / 06",title:"The Proof",color:"var(--green)",glow:"rgba(95,227,161,.13)",
+   desc:"The same attack is replayed. This time it fails. The network healed itself.",
+   rows:[
+     ["T1046","att","lab-attacker -> lab-web:3000","port scan of the web host","mut",0.3],
+     ["T1190","att","lab-attacker -> lab-web:3000","web login exploit — auth bypass","ok",1.0,"FOOTHOLD DENIED"],
+     ["VERIFY","mut","verified","contained = TRUE · reached_db = FALSE","ok",1.8,"CONTAINED"],
+   ]},
+];
+
+const logEl=document.getElementById('log'), clk=document.getElementById('clk'),
+  pnum=document.getElementById('pnum'), ptitle=document.getElementById('ptitle'),
+  pdesc=document.getElementById('pdesc'), glow=document.getElementById('glow'),
+  proof=document.getElementById('proof');
+
+function rowHTML(r){
+  const code=r[0], cls=r[1], path=r[2], msg=r[3], mcls=r[4], badge=r[6];
+  const b = badge? ` <span class="${mcls}">[${badge}]</span>`:'';
+  return `<div class="row"><span class="tag ${cls}">${code}</span>`+
+         `<span class="mut">${path}</span>  `+
+         `<span class="${mcls}">${msg}</span>${b}</div>`;
+}
+let t0=0, clockTimer=null;
+function startClock(){ t0=performance.now(); clearInterval(clockTimer);
+  clockTimer=setInterval(()=>{ clk.textContent=((performance.now()-t0)/1000).toFixed(2).padStart(5,'0'); },50); }
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+async function playPhase(p){
+  pnum.textContent=p.num; ptitle.textContent=p.title; ptitle.style.color=p.color;
+  pdesc.textContent=p.desc; glow.style.background=`radial-gradient(60% 50% at 70% 42%, ${p.glow}, transparent 70%)`;
+  if(p.num.startsWith("02")) logEl.innerHTML='';            // clear once between attack and defence
+  for(const r of p.rows){ logEl.insertAdjacentHTML('beforeend', rowHTML(r));
+    while(logEl.children.length>9) logEl.removeChild(logEl.firstChild);
+    await sleep(640); }
+  await sleep(1150);
+}
+
+async function showProof(){
+  proof.classList.add('on');
+  await sleep(120);
+  document.getElementById('offbar').style.width='100%';
+  await sleep(500);
+  document.getElementById('onbar').style.width='3%';
+  await sleep(2600);
+  proof.classList.remove('on');
+}
+
+async function run(){
+  logEl.innerHTML=''; proof.classList.remove('on');
+  document.getElementById('offbar').style.width='0'; document.getElementById('onbar').style.width='0';
+  startClock();
+  for(const p of PHASES) await playPhase(p);
+  await showProof();
+  await sleep(900);
+  run();   // loop forever (great for an unattended fallback on a projector)
+}
+run();
+</script>
+</body>
+</html>

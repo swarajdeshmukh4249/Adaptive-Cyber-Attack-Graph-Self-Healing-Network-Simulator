@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HACKIAN — The Watch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#eef3f8;--dim:#a6b2c0;--faint:#6f7c8c;--acc:#8ab4ff;--red:#ff7a6b;--line:rgba(255,255,255,.14);
+    --sans:"Hanken Grotesk",ui-sans-serif,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#05070e;color:var(--ink);font-family:var(--sans);overflow-x:hidden;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+  .spacer{height:760vh}
+  #gl{position:fixed;inset:0;z-index:1;display:block}
+  .overlay{position:fixed;inset:0;z-index:5;pointer-events:none}
+  .pe{pointer-events:auto}
+  .top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:18px;padding:24px 32px;font-size:13.5px}
+  .back{color:var(--dim);cursor:pointer}.back:hover{color:var(--ink)}
+  .chapter{margin-left:auto;font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--faint);text-transform:uppercase}
+  .chapter b{color:var(--acc)}
+  .step{position:absolute;max-width:430px;opacity:0;transition:opacity .6s cubic-bezier(.4,0,.2,1),transform .6s cubic-bezier(.4,0,.2,1);will-change:opacity,transform}
+  .step .tag{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--acc);text-transform:uppercase;margin-bottom:14px}
+  .step h2{font-size:clamp(32px,4.4vw,60px);font-weight:700;letter-spacing:-.02em;line-height:1.03}
+  .step p{margin-top:16px;color:var(--dim);font-size:16px;line-height:1.6}
+  .step .sig{margin-top:18px;font-family:var(--mono);font-size:12.5px;color:var(--faint)}
+  .step .sig b{color:var(--ink)}
+  .step .num{font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:10px;letter-spacing:.1em}
+  .p-center{left:50%;top:48%;transform:translate(-50%,-42%);text-align:center;max-width:640px}
+  .p-center.on{transform:translate(-50%,-50%)}
+  .p-tl{left:6vw;top:17vh;transform:translateY(16px)}.p-tl.on{transform:translateY(0)}
+  .p-right{right:6vw;top:50%;text-align:right;transform:translate(0,-42%)}.p-right.on{transform:translate(0,-50%)}
+  .p-left{left:6vw;top:50%;transform:translate(0,-42%)}.p-left.on{transform:translate(0,-50%)}
+  .p-br{right:6vw;bottom:16vh;text-align:right;transform:translateY(16px)}.p-br.on{transform:translateY(0)}
+  .p-clow{left:50%;bottom:15vh;transform:translate(-50%,16px);text-align:center;max-width:560px}.p-clow.on{transform:translate(-50%,0)}
+  .step.on{opacity:1}
+  .p-right p,.p-br p{margin-left:auto}
+  .progress{position:absolute;right:30px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px}
+  .progress i{width:2px;height:22px;background:rgba(255,255,255,.14);border-radius:2px;transition:background .3s,height .3s}
+  .progress i.on{background:var(--acc);height:34px;box-shadow:0 0 14px var(--acc)}
+  .endcard{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .6s;text-align:center}
+  .endcard>div{position:relative;padding:48px 40px;border-radius:24px;background:radial-gradient(ellipse 62% 70% at 50% 50%, rgba(5,7,14,.92), rgba(5,7,14,.55) 60%, rgba(5,7,14,0) 100%)}
+  .endcard h3{font-size:clamp(30px,4vw,56px);font-weight:700;letter-spacing:-.02em;text-shadow:0 2px 30px rgba(0,0,0,.8)}
+  .endcard p{margin-top:14px;color:#cdd8e4;font-size:16px;max-width:460px;margin:14px auto 0;line-height:1.6}
+  .endcard .row{margin-top:30px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:40px;font-size:14px;font-weight:600;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer}
+  .pill.solid{background:var(--ink);color:#05070e;border-color:var(--ink)}
+  .pill:hover{background:rgba(255,255,255,.12)}.pill.solid:hover{background:#fff}
+  .scrollcue{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--faint);transition:opacity .4s}
+  .veil{position:fixed;inset:0;z-index:20;background:#dfeeff;pointer-events:none;transition:opacity 1.1s ease-out}
+  .reticle{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;pointer-events:none;opacity:0;transition:opacity .35s}
+  .reticle svg{width:100%;height:100%}
+  .reticle .lbl{position:absolute;top:-26px;left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--red);text-shadow:0 0 10px rgba(255,122,107,.6)}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="overlay">
+  <div class="top">
+    <div class="back pe" onclick="location.href='/mirage.html'">← All mirages</div>
+    <div class="chapter">Mirage 02 — <b>The Watch</b></div>
+  </div>
+  <div class="stage">
+    <div class="step p-center" data-i="0">
+      <div class="tag">Mirage 02 · The Watch</div>
+      <h2>Seeing is the whole game.</h2>
+      <p>A breach you can&rsquo;t see runs for months. So Hackian never stops looking — at every flow, every login, every process, all at once. Here is how it catches the one that&rsquo;s wrong.</p>
+    </div>
+    <div class="step p-tl" data-i="1">
+      <div class="num">01 — Telemetry</div>
+      <div class="tag">Every signal, always on</div>
+      <h2>Everything leaves a trace.</h2>
+      <p>Fourteen thousand events a second sweep past — connections opening, closing, re-opening. Each dot is a real thing that happened on the network, a moment ago.</p>
+      <div class="sig"><b>14,900</b> events/sec · observed</div>
+    </div>
+    <div class="step p-right" data-i="2">
+      <div class="num">02 — Baseline</div>
+      <div class="tag">Learned, not configured</div>
+      <h2>Normal has a shape.</h2>
+      <p>From days of benign traffic the model learns what ordinary looks like — per host, per hour. It doesn&rsquo;t hunt for known-bad. It knows the texture of calm, and waits for it to break.</p>
+      <div class="sig"><b>graph baseline</b> · continuously relearned</div>
+    </div>
+    <div class="step p-left" data-i="3">
+      <div class="num">03 — Anomaly</div>
+      <div class="tag">T1078 · lateral auth</div>
+      <h2>A shape that doesn&rsquo;t fit.</h2>
+      <p>One account logs into a host it has never touched, then another, then another. Each login is valid. The <em>pattern</em> is not — and the graph feels the wrongness before a human could read the first line.</p>
+      <div class="sig"><b>anomaly score</b> 0.94 · rising</div>
+    </div>
+    <div class="step p-br" data-i="4">
+      <div class="num">04 — Correlation</div>
+      <div class="tag">The path, reconstructed</div>
+      <h2>Not a dot — a line.</h2>
+      <p>Alone, an odd login is noise. Hackian stitches them together: edge host, jump box, database — one intruder&rsquo;s trail drawn across the graph, end to end, in a single thought.</p>
+      <div class="sig"><b>5 hops</b> linked · one actor</div>
+    </div>
+    <div class="step p-clow" data-i="5">
+      <div class="num">05 — Detection</div>
+      <div class="tag">Incident raised</div>
+      <h2>0.9 seconds to certainty.</h2>
+      <p>From first odd login to a named, scored, path-complete incident: under a second. The attacker is still three hops from the crown jewel. No analyst was watching. None had to be.</p>
+      <div class="sig"><b>confidence 0.98</b> · response armed</div>
+    </div>
+  </div>
+  <div class="progress" id="progress"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="reticle" id="reticle"><div class="lbl">ANOMALY · LOCKED</div>
+    <svg viewBox="0 0 100 100" fill="none" stroke="#ff7a6b" stroke-width="1.4">
+      <circle cx="50" cy="50" r="34" opacity="0.9"/>
+      <path d="M50 8 V22 M50 78 V92 M8 50 H22 M78 50 H92" opacity="0.9"/>
+      <rect x="30" y="30" width="40" height="40" opacity="0.5"/>
+    </svg>
+  </div>
+  <div class="endcard" id="endcard">
+    <div>
+      <h3>The intruder is seen.</h3>
+      <p>Detection is only half the promise. Seeing a breach means nothing if nothing moves to stop it — and something already is. So the network moves.</p>
+      <div class="row">
+        <span class="pill solid pe" onclick="location.href='/world-quarantine.html'">Enter The Quarantine →</span>
+        <span class="pill pe" onclick="location.href='/mirage.html'">← All mirages</span>
+      </div>
+    </div>
+  </div>
+  <div class="scrollcue" id="scrollcue">SCROLL TO OBSERVE ↓</div>
+</div>
+<div class="veil" id="veil"></div>
+<div class="spacer"></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+const canvas=document.getElementById('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.setClearColor(0x05070e,1);
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x05070e,0.008);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,600);
+
+// telemetry field (radar-swept points)
+const COUNT=5200, pos=new Float32Array(COUNT*3), rnd=new Float32Array(COUNT);
+const ANOM=new THREE.Vector3(Math.cos(4.24)*30,1.6,Math.sin(4.24)*30);
+for(let i=0;i<COUNT;i++){ const r=3+Math.pow(Math.random(),0.7)*46, a=Math.random()*Math.PI*2;
+  pos[i*3]=Math.cos(a)*r; pos[i*3+1]=(Math.random()-0.5)*7; pos[i*3+2]=Math.sin(a)*r; rnd[i]=Math.random(); }
+const pgeo=new THREE.BufferGeometry();
+pgeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+pgeo.setAttribute('aRand',new THREE.BufferAttribute(rnd,1));
+const pmat=new THREE.ShaderMaterial({
+  uniforms:{uTime:{value:0},uSweep:{value:0},uPix:{value:innerHeight*0.55},
+    uBase:{value:new THREE.Color(0.16,0.28,0.5)},uHot:{value:new THREE.Color(0.7,0.86,1.0)}},
+  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`uniform float uTime;uniform float uSweep;uniform float uPix;attribute float aRand;varying float vB;
+    void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv;
+      float ang=atan(position.z,position.x); float d=ang-uSweep; d=mod(d+3.14159265,6.2831853)-3.14159265;
+      float trail=smoothstep(-1.1,0.06,d)*step(d,0.06);
+      float tw=0.26+0.18*sin(uTime*2.0+aRand*33.0);
+      vB=clamp(tw+trail*1.0,0.0,1.35);
+      gl_PointSize=(uPix*(0.5+trail*1.6))/max(0.1,-mv.z); }`,
+  fragmentShader:`varying float vB;uniform vec3 uBase;uniform vec3 uHot;
+    void main(){ vec2 c=gl_PointCoord-0.5; float r=length(c); if(r>0.5)discard;
+      float a=smoothstep(0.5,0.0,r); vec3 col=mix(uBase,uHot,clamp(vB,0.0,1.0));
+      gl_FragColor=vec4(col*(0.45+vB),a); }`
+});
+scene.add(new THREE.Points(pgeo,pmat));
+
+// watching iris
+const iris=new THREE.Group(); scene.add(iris);
+function ring(rad,col,op){ const m=new THREE.Mesh(new THREE.TorusGeometry(rad,0.08,12,120),
+  new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op})); m.rotation.x=Math.PI/2; return m; }
+const r1=ring(4.2,0x8ab4ff,0.9), r2=ring(6.4,0x8ab4ff,0.5), r3=ring(9.2,0xb6d4ff,0.3); iris.add(r1,r2,r3);
+const pupil=new THREE.Mesh(new THREE.SphereGeometry(1.5,32,32),new THREE.MeshBasicMaterial({color:0xdcebff}));
+iris.add(pupil);
+const irisLight=new THREE.PointLight(0x8ab4ff,40,160); scene.add(irisLight);
+scene.add(new THREE.AmbientLight(0x141c2c,1.4));
+
+// --- PBR sand terrain, tinted to this mirage's palette (cool blue) ---
+const dzTex=new THREE.TextureLoader();
+function dzLoad(u,srgb){ const t=dzTex.load(u); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(26,26); t.anisotropy=8; if(srgb) t.colorSpace=THREE.SRGBColorSpace; return t; }
+const dzMat=new THREE.MeshStandardMaterial({ map:dzLoad('sand-tex/sand_diff.jpg',true), normalMap:dzLoad('sand-tex/sand_nor.jpg',false), roughnessMap:dzLoad('sand-tex/sand_rough.jpg',false), roughness:1.0, metalness:0.0, fog:true, color:new THREE.Color(0.26,0.29,0.36), normalScale:new THREE.Vector2(2.4,2.4) });
+function dzFbm(x,y){ let s=0,a=0.5,fx=x,fy=y; for(let i=0;i<4;i++){ s+=a*((Math.sin(fx*1.3+fy*0.7)*0.5+0.5)*(Math.sin(fy*1.1-fx*0.5)*0.5+0.5)); fx*=2.03; fy*=2.03; a*=0.5; } return s; }
+const dzGeo=new THREE.PlaneGeometry(400,400,240,240);
+{ const p=dzGeo.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i),y=p.getY(i); p.setZ(i,(dzFbm(x*0.028,y*0.028)*3.2+dzFbm(x*0.08+3.0,y*0.08+3.0)*1.1)); } dzGeo.computeVertexNormals(); }
+const dzSand=new THREE.Mesh(dzGeo,dzMat); dzSand.rotation.x=-Math.PI/2; dzSand.position.y=-2.0; scene.add(dzSand);
+const dzSun=new THREE.DirectionalLight(new THREE.Color(0.80,0.86,1.0), 2.6); dzSun.position.set(-42,16,58); dzSun.target.position.set(0,0,0); scene.add(dzSun); scene.add(dzSun.target);
+
+const beam=new THREE.Mesh(new THREE.CircleGeometry(48,48,0,0.22),
+  new THREE.MeshBasicMaterial({color:0x8ab4ff,transparent:true,opacity:0.07,side:THREE.DoubleSide}));
+beam.rotation.x=-Math.PI/2; beam.position.y=0.2; scene.add(beam);
+
+// streams flowing in
+const streams=[]; const sGeo=new THREE.SphereGeometry(0.26,10,10), sMat=new THREE.MeshBasicMaterial({color:0xbfe0ff});
+for(let i=0;i<10;i++){ const a=(i/10)*Math.PI*2+0.3;
+  const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(Math.cos(a)*46,(Math.random()-0.5)*6,Math.sin(a)*46),
+    new THREE.Vector3(Math.cos(a+0.3)*24,2+Math.random()*3,Math.sin(a+0.3)*24),
+    new THREE.Vector3(Math.cos(a)*9,1,Math.sin(a)*9), new THREE.Vector3(0,0.5,0)]);
+  const m=new THREE.Mesh(sGeo,sMat); scene.add(m); streams.push({m,cv,off:Math.random(),spd:0.09+Math.random()*0.08}); }
+
+// anomaly marker
+const anom=new THREE.Mesh(new THREE.SphereGeometry(1.0,20,20),new THREE.MeshBasicMaterial({color:0xff7a6b}));
+anom.position.copy(ANOM); scene.add(anom);
+const anomRing=new THREE.Mesh(new THREE.TorusGeometry(2.2,0.06,10,60),
+  new THREE.MeshBasicMaterial({color:0xff8a7a,transparent:true,opacity:0.0})); anomRing.position.copy(ANOM); scene.add(anomRing);
+const anomLight=new THREE.PointLight(0xff7a6b,0,40); anomLight.position.copy(ANOM); scene.add(anomLight);
+
+// correlation path: the reconstructed attacker trail (anomaly -> ... -> near iris)
+const CP=[ANOM.clone(),
+  new THREE.Vector3(Math.cos(4.0)*22,2,Math.sin(4.0)*22),
+  new THREE.Vector3(Math.cos(3.4)*15,2,Math.sin(3.4)*15),
+  new THREE.Vector3(Math.cos(2.9)*9,1.5,Math.sin(2.9)*9),
+  new THREE.Vector3(0,1.2,0)];
+const corrLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(CP),
+  new THREE.LineBasicMaterial({color:0xff9a7a,transparent:true,opacity:0.0}));
+scene.add(corrLine);
+const corrNodes=[]; CP.forEach((p,i)=>{ if(i===0)return; const m=new THREE.Mesh(new THREE.SphereGeometry(0.55,14,14),
+  new THREE.MeshBasicMaterial({color:0xff8a74,transparent:true,opacity:0})); m.position.copy(p); scene.add(m); corrNodes.push(m); });
+
+const comp=new EffectComposer(renderer);
+comp.addPass(new RenderPass(scene,camera));
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.9,0.72,0.12));
+
+let tScroll=0,cScroll=0;
+function onScroll(){ const max=document.body.scrollHeight-innerHeight; tScroll=max>0?Math.min(1,Math.max(0,scrollY/max)):0; }
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
+const steps=[...document.querySelectorAll('.step')], prog=[...document.querySelectorAll('.progress i')];
+const endcard=document.getElementById('endcard'), scrollcue=document.getElementById('scrollcue'), reticle=document.getElementById('reticle');
+const STEP_AT=[0.0,0.14,0.30,0.46,0.62,0.77];
+const sm=(a,b,x)=>THREE.MathUtils.smoothstep(x,a,b);
+const tmp=new THREE.Vector3();
+
+const clock=new THREE.Clock();
+function loop(){
+  requestAnimationFrame(loop);
+  const t=clock.getElapsedTime();
+  cScroll+=(tScroll-cScroll)*0.07;
+  const sweep=t*0.7; pmat.uniforms.uTime.value=t; pmat.uniforms.uSweep.value=sweep; beam.rotation.z=-sweep;
+  // camera orbit + dolly (varied path)
+  const s=Math.min(1,cScroll);
+  const rad=THREE.MathUtils.lerp(84,22,s), ry=THREE.MathUtils.lerp(38,6,s), th=0.7+s*2.3;
+  camera.position.set(Math.cos(th)*rad, ry, Math.sin(th)*rad); camera.lookAt(0,2,0);
+  iris.rotation.y+=0.003; r1.rotation.z+=0.01; r2.rotation.z-=0.006; r3.rotation.z+=0.004;
+  const pp=1+Math.sin(t*2.4)*0.12; pupil.scale.setScalar(pp); irisLight.intensity=34+Math.sin(t*2.4)*16+sm(0.74,0.95,cScroll)*30;
+  for(const st of streams){ const tt=(t*st.spd+st.off)%1; st.m.position.copy(st.cv.getPoint(tt)); st.m.scale.setScalar(0.5+0.8*(1-tt)); }
+  // anomaly wakes at step 03, flares, lights the ring
+  const aw=sm(0.44,0.6,cScroll);
+  anomRing.material.opacity=0.85*aw; anomRing.scale.setScalar(1+Math.sin(t*4.0)*0.18*aw); anomRing.rotation.z+=0.02;
+  anom.material.color.copy(new THREE.Color(0x2a4a6a)).lerp(new THREE.Color(0xff7a6b),aw);
+  anomLight.intensity=aw*(16+Math.sin(t*5.0)*9);
+  // correlation path draws in at step 04
+  const corr=sm(0.60,0.76,cScroll);
+  corrLine.material.opacity=0.7*corr; corrNodes.forEach((m,i)=>{ m.material.opacity=corr; m.scale.setScalar(0.7+0.5*Math.sin(t*3+i)); });
+  // lock-on reticle at detection
+  const locked=cScroll>0.76; tmp.copy(ANOM).project(camera); const vis=locked&&tmp.z<1;
+  reticle.style.opacity=vis?1:0;
+  if(vis){ reticle.style.left=((tmp.x*0.5+0.5)*innerWidth)+'px'; reticle.style.top=((-tmp.y*0.5+0.5)*innerHeight)+'px'; }
+  STEP_AT.forEach((at,i)=>{ const on=cScroll>=at-0.015 && (i===STEP_AT.length-1?cScroll<0.9:cScroll<STEP_AT[i+1]-0.015);
+    steps[i].classList.toggle('on',on); prog[i].classList.toggle('on',on); });
+  endcard.style.opacity=cScroll>0.92?1:0; endcard.style.pointerEvents=cScroll>0.93?'auto':'none';
+  scrollcue.style.opacity=cScroll<0.04?1:0;
+  comp.render();
+}
+addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight); comp.setSize(innerWidth,innerHeight); pmat.uniforms.uPix.value=innerHeight*0.55; });
+loop();
+requestAnimationFrame(()=>{ document.getElementById('veil').style.opacity='0'; });
+setTimeout(()=>{ const v=document.getElementById('veil'); if(v) v.remove(); },1300);
+</script>
+</body>
+</html>

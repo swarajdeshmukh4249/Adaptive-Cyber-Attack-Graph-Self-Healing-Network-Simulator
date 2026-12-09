@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HACKIAN — inside the mirage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#f3f1ec;--dim:#b9b2a6;--faint:#7c766c;--line:rgba(255,255,255,.14);
+    --sans:"Hanken Grotesk",ui-sans-serif,system-ui,-apple-system,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#000;color:var(--ink);font-family:var(--sans);overflow-x:hidden;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+  .spacer{height:300vh}
+  #gl{position:fixed;inset:0;z-index:1;display:block}
+  .overlay{position:fixed;inset:0;z-index:5;pointer-events:none}
+  .pe{pointer-events:auto}
+  .nav{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:26px;padding:26px 34px;font-size:14px;z-index:6}
+  .logo{font-size:21px;font-weight:800;letter-spacing:.12em;color:#fff;text-decoration:none}
+  .nav .right{margin-left:auto;display:flex;align-items:center;gap:26px}
+  .nav .right a{color:var(--dim);font-size:14.5px;text-decoration:none;cursor:pointer}
+  .nav .right a:hover{color:var(--ink)}
+  .menu{display:flex;flex-direction:column;gap:5px;cursor:pointer}
+  .menu span{width:26px;height:2px;background:var(--ink);border-radius:2px}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:40px;font-size:13.5px;
+    font-weight:600;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);text-decoration:none;cursor:pointer}
+  .pill.glow{background:#f3f1ec;color:#09080c;border-color:#f3f1ec;box-shadow:0 0 44px 2px rgba(255,255,255,.18)}
+  .pill.glow:hover{background:#fff}
+  .htitle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92vw;text-align:center;pointer-events:none;
+    font-weight:800;font-size:clamp(54px,8vw,120px);letter-spacing:-.02em;color:#fff;
+    text-shadow:0 2px 60px rgba(0,0,0,.55);opacity:0;transition:opacity 1s ease .3s}
+  .foot{position:absolute;left:0;right:0;bottom:30px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 44px;z-index:6}
+  .foot .nxt{text-align:right}
+  .foot .k{font-size:12px;letter-spacing:.22em;color:var(--faint);margin-bottom:5px}
+  .foot .v{font-size:21px;font-weight:700;color:var(--ink);text-decoration:none;cursor:pointer}
+  .foot .v:hover{color:#fff}
+  .foot .mid{align-self:center}
+  .back{position:absolute;left:34px;top:76px;z-index:6;display:inline-flex;align-items:center;gap:9px;color:var(--dim);
+    font-size:13px;text-decoration:none;letter-spacing:.04em;cursor:pointer}
+  .back:hover{color:var(--ink)}
+  .cglow{position:fixed;left:0;top:0;width:480px;height:480px;border-radius:50%;pointer-events:none;z-index:4;
+    transform:translate(-50%,-50%);mix-blend-mode:screen;opacity:0;transition:opacity .5s;will-change:left,top}
+  .loader{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#000;transition:opacity .9s}
+  .loader .ln{width:150px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);background-size:200% 100%;animation:sweep 1.4s linear infinite}
+  @keyframes sweep{to{background-position:-200% 0}}
+  .vig{position:fixed;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 300px 60px rgba(0,0,0,.9)}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="vig"></div>
+<div class="cglow" id="cglow"></div>
+<div class="overlay">
+  <div class="nav">
+    <a class="logo" href="mirage.html">HACKIAN</a>
+    <div class="right pe">
+      <a href="#" class="menu" id="menu"><span></span><span></span></a>
+      <a href="mirage.html">Our works</a>
+      <a href="world-proof.html">About us</a>
+      <a class="pill glow" href="world-breach.html" id="contact">Contact us</a>
+    </div>
+  </div>
+  <a class="back pe" href="mirage.html">⟵ &nbsp;ALL MIRAGES</a>
+  <h1 class="htitle" id="htitle">The Breach</h1>
+  <div class="foot">
+    <div class="prv"><div class="k">PREV</div><a class="v pe" id="prev">—</a></div>
+    <div class="mid"><a class="pill pe" id="visit" href="#">Visit this mirage &nbsp;▸</a></div>
+    <div class="nxt"><div class="k">NEXT</div><a class="v pe" id="next">—</a></div>
+  </div>
+</div>
+<div class="loader" id="loader"><div class="ln"></div></div>
+<div class="spacer"></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+// ---------------- mirage data ----------------
+const WORLDS=[
+  {name:"The Breach",     slug:"breach",     col:[1.000,0.478,0.420], cards:[["Recon","استطلاع","split"],["Exploit","استغلال","fill"],["Payload","حمولة","stack"],["Persist","بقاء","grid"]]},
+  {name:"The Watch",      slug:"watch",      col:[0.541,0.706,1.000], cards:[["Collect","جمع","split"],["Correlate","ربط","fill"],["Detect","كشف","stack"],["Alert","إنذار","grid"]]},
+  {name:"The Quarantine", slug:"quarantine", col:[1.000,0.769,0.541], cards:[["Isolate","عزل","split"],["Segment","تجزئة","fill"],["Contain","احتواء","stack"],["Block","حجب","grid"]]},
+  {name:"The Failover",   slug:"failover",   col:[0.765,0.627,1.000], cards:[["Standby","استعداد","split"],["Promote","ترقية","fill"],["Reroute","تحويل","stack"],["Resume","استئناف","grid"]]},
+  {name:"The Healing",    slug:"healing",    col:[0.525,0.937,0.769], cards:[["Snapshot","لقطة","split"],["Rebuild","إعادة","fill"],["Restore","استعادة","stack"],["Verify","تحقّق","grid"]]},
+  {name:"The Proof",      slug:"proof",      col:[1.000,0.890,0.639], cards:[["Replay","إعادة","split"],["Measure","قياس","fill"],["Compare","مقارنة","stack"],["Attest","توثيق","grid"]]}
+];
+const qp=new URLSearchParams(location.search);
+let IDX=Math.max(0,Math.min(WORLDS.length-1, parseInt(qp.get('w')||'0',10)||0));
+const W=WORLDS[IDX], BR=new THREE.Color(W.col[0],W.col[1],W.col[2]);
+const N=WORLDS.length, prevW=WORLDS[(IDX+N-1)%N], nextW=WORLDS[(IDX+1)%N];
+
+// ---------------- renderer / scene ----------------
+const canvas=document.getElementById('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight);
+renderer.setClearColor(0x000000,1); renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x000000,0.04);
+const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,0.1,120);
+camera.position.set(0,2.15,5.4);
+
+const brandDark=BR.clone().multiplyScalar(0.11).lerp(new THREE.Color(0.016,0.017,0.02),0.5);
+
+function glowMat(color,op){
+  return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,
+    uniforms:{uC:{value:color},uO:{value:op}},
+    vertexShader:`varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`precision highp float; uniform vec3 uC; uniform float uO; varying vec2 vUv;
+      void main(){ float d=length(vUv-0.5)*2.0; float a=smoothstep(1.0,0.0,d); gl_FragColor=vec4(uC, a*a*uO);}`});
+}
+
+// ---------------- back wall ----------------
+const WALLZ=-15, WALLW=46, WALLH=16;
+const wallMat=new THREE.ShaderMaterial({
+  uniforms:{uBrand:{value:BR},uTime:{value:0}},
+  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader:`precision highp float; uniform vec3 uBrand; uniform float uTime; varying vec2 vUv;
+    float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
+    void main(){
+      vec3 base=uBrand*0.007 + vec3(0.0015,0.0017,0.0021);
+      float light=0.0, streak=0.0;
+      for(int i=0;i<9;i++){
+        float lx=(float(i)-4.0)*0.111 + 0.5;
+        float dx=vUv.x-lx;
+        light  += exp(-dx*dx*120.0) * exp(-pow(vUv.y-0.85,2.0)*9.0);   // soft pool near the ceiling
+        streak += exp(-dx*dx*320.0) * smoothstep(0.92,0.15,vUv.y);      // faint wash downward
+      }
+      light=min(light,1.3);
+      vec3 warm=mix(uBrand, vec3(1.0,0.95,0.88), 0.5);
+      vec3 col=base + warm*(light*0.26 + streak*0.03);
+      col*=0.16+0.84*smoothstep(0.12,0.6,vUv.y);                        // sink most of the wall into black
+      col+=(h(vUv*vec2(900.0,520.0))-0.5)*0.01;
+      gl_FragColor=vec4(col,1.0);
+    }`
+});
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(WALLW,WALLH),wallMat);
+wall.position.set(0,WALLH/2-0.2,WALLZ); scene.add(wall);
+
+const sideMat=new THREE.MeshBasicMaterial({color:brandDark.clone().multiplyScalar(0.5),fog:true});
+for(const s of [-1,1]){
+  const sw=new THREE.Mesh(new THREE.PlaneGeometry(40,WALLH),sideMat);
+  sw.position.set(s*WALLW/2,WALLH/2-0.2,WALLZ+20); sw.rotation.y=-s*Math.PI/2; scene.add(sw);
+}
+
+// ---------------- ceiling light bar ----------------
+for(let i=0;i<9;i++){
+  const lx=(i-4)*(WALLW*0.111);
+  const lm=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.42),
+    new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.95,0.88),transparent:true,opacity:0.5,fog:false}));
+  lm.position.set(lx,WALLH-1.1,WALLZ+0.6); scene.add(lm);
+  const hg=new THREE.Mesh(new THREE.PlaneGeometry(3.4,2.2),glowMat(new THREE.Color(1,0.95,0.86),0.2));
+  hg.position.set(lx,WALLH-2.1,WALLZ+0.5); scene.add(hg);
+}
+
+// ---------------- header text ----------------
+function textPlane(txt,w,h,opt={}){
+  const c=document.createElement('canvas'); c.width=1024; c.height=Math.round(1024*h/w);
+  const x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height);
+  x.fillStyle=opt.color||'rgba(245,242,236,0.92)'; x.textAlign='center'; x.textBaseline='middle';
+  x.font=opt.font||`${opt.weight||600} ${opt.size||120}px "Playfair Display", serif`;
+  x.fillText(txt, c.width/2, c.height/2);
+  const t=new THREE.CanvasTexture(c); t.anisotropy=8; t.colorSpace=THREE.SRGBColorSpace;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshBasicMaterial({map:t,transparent:true,fog:true,depthWrite:false}));
+}
+const header=textPlane('◇   D E S I G N   P R I N C I P L E S   ◇',12,1.0,{size:52});
+header.position.set(0,9.0,WALLZ+0.15); scene.add(header);
+
+// ---------------- stamp exhibits ----------------
+function stampTexture(num,label,sub,motif,col){
+  const c=document.createElement('canvas'); c.width=560; c.height=760; const x=c.getContext('2d');
+  const R=Math.round(col.r*255),G=Math.round(col.g*255),B=Math.round(col.b*255), rgb=`${R},${G},${B}`;
+  x.clearRect(0,0,560,760);
+  x.fillStyle='#f3efe6'; roundRect(x,26,26,508,708,16); x.fill();
+  x.globalCompositeOperation='destination-out';
+  const step=28, rad=13;
+  for(let px=26; px<=534; px+=step){ punch(x,px,26,rad); punch(x,px,734,rad); }
+  for(let py=26; py<=734; py+=step){ punch(x,26,py,rad); punch(x,534,py,rad); }
+  x.globalCompositeOperation='source-over';
+  const ix=58,iy=58,iw=444,ih=644;
+  x.fillStyle='#17181b'; x.fillRect(ix,iy,iw,ih);
+  let vg=x.createRadialGradient(280,320,40,280,320,420);
+  vg.addColorStop(0,`rgba(${rgb},0.05)`); vg.addColorStop(1,'rgba(0,0,0,0.5)'); x.fillStyle=vg; x.fillRect(ix,iy,iw,ih);
+  x.strokeStyle=`rgba(${rgb},0.85)`; x.lineWidth=3; x.beginPath(); x.arc(118,138,46,0,7); x.stroke();
+  x.fillStyle=`rgba(${rgb},0.95)`; x.textAlign='center'; x.textBaseline='middle';
+  x.font='600 52px "Playfair Display", serif'; x.fillText(num,118,142);
+  x.save(); x.translate(280,370); drawMotif(x,motif,`rgba(${rgb},0.95)`,rgb); x.restore();
+  x.fillStyle='rgba(235,232,224,0.92)'; x.textAlign='left'; x.textBaseline='alphabetic';
+  x.font='italic 34px "Playfair Display", serif'; x.fillText(label, ix+20, iy+ih-34);
+  x.textAlign='right'; x.font='30px "Hanken Grotesk", sans-serif'; x.fillStyle=`rgba(${rgb},0.9)`;
+  x.fillText(sub, ix+iw-20, iy+ih-36);
+  const t=new THREE.CanvasTexture(c); t.anisotropy=8; t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+function roundRect(x,a,b,w,h,r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }
+function punch(x,a,b,r){ x.beginPath(); x.arc(a,b,r,0,7); x.fill(); }
+function drawMotif(x,kind,fill,rgb){
+  x.fillStyle=fill; x.strokeStyle=fill; x.lineWidth=5; x.shadowColor=`rgba(${rgb},0.8)`; x.shadowBlur=26;
+  if(kind==='split'){
+    x.beginPath(); x.arc(0,-60,86,0,Math.PI,true); x.fill();
+    x.beginPath(); x.arc(0,70,86,Math.PI,0,true); x.fill();
+  } else if(kind==='fill'){
+    x.strokeRect(-96,-150,192,300); x.fillRect(-96,10,192,140);
+  } else if(kind==='stack'){
+    for(let i=0;i<3;i++){ x.strokeRect(-44,-150+i*108,88,86); }
+    x.fillRect(-44,-150+108,88,86);
+  } else {
+    for(let r=0;r<3;r++)for(let c=0;c<3;c++){ const gx=(c-1)*78, gy=(r-1)*78;
+      x.beginPath(); x.arc(gx,gy,26,0,7); if((r+c)%2===0) x.fill(); else x.stroke(); }
+  }
+  x.shadowBlur=0;
+}
+W.cards.forEach((cd,i)=>{
+  const [label,sub,motif]=cd;
+  const tex=stampTexture(['١','٢','٣','٤'][i],label,sub,motif,BR);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(2.55,3.46),
+    new THREE.MeshBasicMaterial({map:tex,transparent:true,fog:true}));
+  const x=(i-1.5)*3.25;
+  m.position.set(x,4.9,WALLZ+0.2); m.rotation.y=-x*0.015; scene.add(m);
+  const gl=new THREE.Mesh(new THREE.PlaneGeometry(3.0,3.95),glowMat(new THREE.Color(1,0.98,0.94),0.05));
+  gl.position.set(x,4.9,WALLZ+0.1); scene.add(gl);
+});
+
+// ---------------- floor: real PBR sand on a CPU-displaced dune ----------------
+// lights (only affect the MeshStandard sand; the unlit wall/stamps ignore them)
+const sun=new THREE.DirectionalLight(new THREE.Color(1,0.93,0.82).lerp(BR,0.22), 2.8);
+sun.position.set(11,3.5,12); sun.target.position.set(0,0.5,0); scene.add(sun); scene.add(sun.target); // low, grazing the near slope
+scene.add(new THREE.AmbientLight(0x2a2d34, 0.5));
+const fill=new THREE.DirectionalLight(BR, 0.35); fill.position.set(-6,5,-6); scene.add(fill);   // cool brand fill on the far slope
+
+// JS noise matching a dune form with a hero crest in front of the camera
+function hsh(x,y){ return (Math.sin(x*12.9898+y*78.233)*43758.5453)%1; }
+function nz(x,y){ const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
+  const u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
+  const a=Math.abs(hsh(xi,yi)),b=Math.abs(hsh(xi+1,yi)),c=Math.abs(hsh(xi,yi+1)),d=Math.abs(hsh(xi+1,yi+1));
+  return a*(1-u)*(1-v)+b*u*(1-v)+c*(1-u)*v+d*u*v; }
+function fbm(x,y){ let s=0,a=0.5; for(let i=0;i<4;i++){ s+=a*nz(x,y); x*=2.03; y*=2.03; a*=0.5; } return s; }
+function dHeight(x,y){
+  const big = fbm(x*0.05,y*0.05)*2.3 + fbm(x*0.02+7,y*0.02+7)*2.0;   // rolling dune body
+  const ridge = 4.4*Math.exp(-Math.pow(y-2.6,2)*0.02);               // crest close in front (world z ~ +1.4)
+  return big + ridge;                                                // fine ripples come from the normal map
+}
+const texL=new THREE.TextureLoader();
+function sandTex(u,srgb){ const t=texL.load(u); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(16,15); t.anisotropy=8; if(srgb) t.colorSpace=THREE.SRGBColorSpace; return t; }
+const floorMat=new THREE.MeshStandardMaterial({
+  map:sandTex('sand-tex/sand_diff.jpg',true),
+  normalMap:sandTex('sand-tex/sand_nor.jpg',false),
+  roughnessMap:sandTex('sand-tex/sand_rough.jpg',false),
+  roughness:1.0, metalness:0.0, fog:true,
+  color:BR.clone().lerp(new THREE.Color(0.46,0.46,0.48),0.6).multiplyScalar(0.82),
+  normalScale:new THREE.Vector2(2.2,2.2)
+});
+const fgeo=new THREE.PlaneGeometry(100,90,320,260);
+{ const pos=fgeo.attributes.position; for(let i=0;i<pos.count;i++){ pos.setZ(i, dHeight(pos.getX(i),pos.getY(i))); } fgeo.computeVertexNormals(); }
+const floor=new THREE.Mesh(fgeo,floorMat);
+floor.rotation.x=-Math.PI/2; floor.position.z=4; scene.add(floor);
+
+// ---------------- next-mirage glimpse ----------------
+const nextCol=new THREE.Color(nextW.col[0],nextW.col[1],nextW.col[2]);
+const glimpse=new THREE.Mesh(new THREE.PlaneGeometry(10,16),glowMat(nextCol,0.5));
+glimpse.position.set(WALLW/2-3.5,6,WALLZ+16); glimpse.rotation.y=-Math.PI/2.6; scene.add(glimpse);
+
+// ---------------- dust ----------------
+const dustN=420, dg=new THREE.BufferGeometry(), dp=new Float32Array(dustN*3);
+for(let i=0;i<dustN;i++){ dp[i*3]=(Math.random()-0.5)*40; dp[i*3+1]=Math.random()*13; dp[i*3+2]=WALLZ+Math.random()*26; }
+dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:new THREE.Color(1,0.96,0.88),size:0.045,transparent:true,opacity:0.5,depthWrite:false,blending:THREE.AdditiveBlending,fog:true}));
+scene.add(dust);
+
+// ---------------- post ----------------
+const comp=new EffectComposer(renderer);
+comp.addPass(new RenderPass(scene,camera));
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.5,0.4,0.8));
+
+// ---------------- interaction ----------------
+let tmx=0,tmy=0,mx=0,my=0;
+const cglow=document.getElementById('cglow'); let cgt=null;
+cglow.style.background=`radial-gradient(circle, rgba(${Math.round(BR.r*255)},${Math.round(BR.g*255)},${Math.round(BR.b*255)},.10), transparent 66%)`;
+addEventListener('mousemove',e=>{ tmx=e.clientX/innerWidth-0.5; tmy=e.clientY/innerHeight-0.5;
+  cglow.style.left=e.clientX+'px'; cglow.style.top=e.clientY+'px'; cglow.style.opacity='1';
+  clearTimeout(cgt); cgt=setTimeout(()=>cglow.style.opacity='0',1300); });
+
+// ---------------- overlay wiring ----------------
+const htitle=document.getElementById('htitle');
+htitle.textContent=W.name;
+setTimeout(()=>htitle.style.opacity='1',200);
+const prevA=document.getElementById('prev'), nextA=document.getElementById('next');
+prevA.textContent=prevW.name; prevA.href=`room.html?w=${(IDX+N-1)%N}`;
+nextA.textContent=nextW.name; nextA.href=`room.html?w=${(IDX+1)%N}`;
+document.getElementById('visit').href=`world-${W.slug}.html`;
+document.getElementById('contact').href=`world-${W.slug}.html`;
+
+// ---------------- scroll-driven camera (wall view -> dune hero, like the real site) ----------------
+const CAM_WALL=new THREE.Vector3(0,2.2,5.6), LOOK_WALL=new THREE.Vector3(0,3.8,WALLZ);  // exhibits view (scroll top)
+const CAM_DUNE=new THREE.Vector3(0,4.7,9.8), LOOK_DUNE=new THREE.Vector3(0,1.9,-5.0);   // dune hero (scroll bottom), gaze down the sand
+let tScroll=0, cScroll=0;
+addEventListener('scroll',()=>{ const sp=document.querySelector('.spacer'); const mx2=sp.offsetHeight-innerHeight;
+  tScroll=mx2>0?Math.min(1,Math.max(0,scrollY/mx2)):0; },{passive:true});
+
+// ---------------- loop ----------------
+const clock=new THREE.Clock();
+function loop(){
+  requestAnimationFrame(loop);
+  const t=clock.getElapsedTime();
+  wallMat.uniforms.uTime.value=t;
+  mx+=(tmx-mx)*0.04; my+=(tmy-my)*0.04;
+  cScroll+=(tScroll-cScroll)*0.07;
+  const s=cScroll*cScroll*(3.0-2.0*cScroll);                          // eased scroll 0..1
+  const cp=CAM_WALL.clone().lerp(CAM_DUNE,s), lk=LOOK_WALL.clone().lerp(LOOK_DUNE,s);
+  camera.position.set(cp.x+mx*2.0, cp.y-my*1.0, cp.z);
+  camera.lookAt(lk.x+mx*1.1, lk.y-my*0.6, lk.z);
+  // fade the design-principles overlay as we descend to the dune
+  htitle.style.opacity=String(1-s*0.85); header.material.opacity=0.92*(1-s);
+  const pa=dg.attributes.position.array;
+  for(let i=0;i<dustN;i++){ pa[i*3+1]+=0.004; if(pa[i*3+1]>13) pa[i*3+1]=0; }
+  dg.attributes.position.needsUpdate=true;
+  comp.render();
+}
+loop();
+addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight); comp.setSize(innerWidth,innerHeight); });
+setTimeout(()=>{ const l=document.getElementById('loader'); l.style.opacity=0; setTimeout(()=>l.remove(),900); },900);
+</script>
+</body>
+</html>

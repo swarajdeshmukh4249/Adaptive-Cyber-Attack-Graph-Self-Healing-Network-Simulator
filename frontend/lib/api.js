@@ -37,8 +37,10 @@ function useSimulation() {
   const [error, setError] = React.useState(null);
   const busy = React.useRef(false);
 
-  const run = React.useCallback(async (fn) => {
-    if (busy.current) return;
+  // `force` is for user-initiated actions that must not be dropped just because an
+  // autoplay tick happened to be in flight. The backend serialises on its own lock.
+  const run = React.useCallback(async (fn, force = false) => {
+    if (busy.current && !force) return;
     busy.current = true;
     try {
       const s = await fn();
@@ -65,6 +67,7 @@ function useSimulation() {
     launch: (scenario) => { run(() => API.post('launch', { scenario })); setPlaying(true); },
     config: (cfg) => run(() => API.post('config', cfg)),
     heal: (node) => run(() => API.post('heal', { node })),
+    decide: (node, play) => run(() => API.post('decide', { node, play }), true),
     tamper: () => run(() => API.post('chain/tamper')),
     repair: () => run(() => API.post('chain/repair')),
   }), [run]);

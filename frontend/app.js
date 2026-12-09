@@ -71,6 +71,13 @@ function App() {
   const breach = !!(state && state.campaign && state.campaign.status === 'breach');
   React.useEffect(() => { document.body.classList.toggle('breach-alert', breach); }, [breach]);
 
+  // In analyst mode an alert that needs a human stops the clock, the way a real
+  // console demands attention. Without this the adversary advances while the
+  // operator is still reading the evidence.
+  const awaiting = !!(state && state.console && state.console.mode === 'manual'
+                      && state.console.pending > 0);
+  React.useEffect(() => { if (awaiting) sim.setPlaying(false); }, [awaiting]);
+
   if (!state) {
     return (
       <div className="boot-screen">

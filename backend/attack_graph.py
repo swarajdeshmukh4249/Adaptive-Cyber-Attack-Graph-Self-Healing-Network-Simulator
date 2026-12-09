@@ -1,4 +1,4 @@
-"""Cyber attack graph (Section 2): directed graph of possible attacker movements.
+c"""Cyber attack graph (Section 2): directed graph of possible attacker movements.
 
 Nodes are hosts; an edge u -> v exists when the firewall/topology lets u reach v
 and v exposes an unpatched vulnerability. Edge weight = exploit success probability.

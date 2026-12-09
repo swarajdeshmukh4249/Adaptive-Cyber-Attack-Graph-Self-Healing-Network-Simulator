@@ -73,9 +73,15 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     _sim.set_config(auto_heal=data.get("auto_heal"), model=data.get("model"),
                                     latency=data.get("latency"), threshold=data.get("threshold"),
-                                    drift=data.get("drift"))
+                                    drift=data.get("drift"),
+                                    response_mode=data.get("response_mode"))
                 except KeyError:
                     return self._json({"error": "unknown model"}, 400)
+            elif path == "/api/decide":
+                # the analyst's call on one queued incident (manual response mode)
+                res = _sim.analyst_action(str(data.get("node", "")), str(data.get("play", "")))
+                if not res["ok"]:
+                    return self._json({"error": res["error"]}, 400)
             elif path == "/api/heal":
                 _sim.manual_heal(str(data.get("node", "")))
             elif path == "/api/chain/tamper":

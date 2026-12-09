@@ -115,6 +115,7 @@ const PIPELINE = [
   ['traffic', 'Traffic', 'Data collection'],
   ['detection', 'Detection', 'Detection & prediction'],
   ['response', 'Self-healing', 'Automated response'],
+  ['soc', 'SOC console', 'You take the decisions'],
   ['workload', 'Workload failover', 'Shifting work to standby servers'],
   ['monitoring', 'Monitoring', 'Continuous monitoring'],
   ['ledger', 'Ledger', 'Blockchain audit'],
@@ -129,6 +130,7 @@ function renderSlide(id, state, actions) {
     case 'traffic': return <SectionTraffic state={state} />;
     case 'detection': return <SectionDetection state={state} actions={actions} />;
     case 'response': return <SectionResponse state={state} />;
+    case 'soc': return <SectionSOC state={state} actions={actions} />;
     case 'workload': return <SectionWorkload state={state} />;
     case 'monitoring': return <SectionMonitoring state={state} />;
     case 'ledger': return <SectionLedger state={state} actions={actions} />;

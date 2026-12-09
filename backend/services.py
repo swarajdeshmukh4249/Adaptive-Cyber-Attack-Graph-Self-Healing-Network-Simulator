@@ -91,6 +91,15 @@ class ServiceLayer:
     def on_host(self, host: str) -> List[Service]:
         return [s for s in self.services.values() if s.host == host and s.serving]
 
+    def homed_on(self, host: str) -> List[Service]:
+        """Every service whose home is this host, serving or mid-switchover.
+
+        `on_host` deliberately counts only what is serving right now, because the
+        availability metric needs that. For "what workload would I disrupt by taking
+        this host down?" the answer has to include services that are already moving.
+        """
+        return [s for s in self.services.values() if s.host == host]
+
     def load_on(self, host: str) -> float:
         return round(sum(s.load for s in self.on_host(host)), 3)
 
@@ -98,8 +107,21 @@ class ServiceLayer:
         return CAPACITY.get(self.net.hosts[host].kind, 1.0)
 
     def healthy(self, host: str) -> bool:
+        """Fit to receive a failing-over service: fully clean and on the network."""
         h = self.net.hosts.get(host)
         return bool(h) and h.status == "normal"
+
+    def reachable(self, host: str) -> bool:
+        """Still carrying traffic, i.e. the defence has not taken it off the network.
+
+        A *compromised* host is still reachable: it keeps serving, and nobody knows
+        yet that it is owned. Evacuating on compromise would give the workload layer
+        knowledge of ground truth that no real failover system has -- the same
+        oracle-peeking the detector is carefully denied -- so the trigger below is
+        quarantine (`isolated` / `healing`), never compromise.
+        """
+        h = self.net.hosts.get(host)
+        return bool(h) and h.status not in ("isolated", "healing")
 
     def _best_target(self, svc: Service, exclude: str) -> Optional[str]:
         """Pick the healthy eligible host with the most headroom."""
@@ -128,7 +150,7 @@ class ServiceLayer:
                     })
                 continue
 
-            host_ok = self.healthy(svc.host)
+            host_ok = self.reachable(svc.host)
 
             # the host carrying this service has been taken off the network
             if not host_ok:

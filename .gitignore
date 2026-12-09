@@ -15,3 +15,7 @@ project-proj_38oAUn23Q4H 2/
 
 # live lab output (scans, caches)
 lab/out/
+
+# large local media (screen recordings etc. — too big for git)
+*.mov
+*.mp4

@@ -80,8 +80,15 @@ function Hero({ sim, scenario, setScenario }) {
           <p className="mt-5 text-[14px] text-white/70">Attack graph · machine-learning detection · automated recovery · tamper-proof audit.</p>
         </div>
 
-        {/* product showcase */}
-        <div className="relative mt-16 lg:pr-[220px]">
+        {/* Product showcase. The topology and the Threat Console sit side by side
+            from 1360px up and stack below that. They deliberately do NOT overlap any
+            more: the card is 400px wide but the old layout only reserved 220px,
+            so 180px of card sat on top of the CRITICAL zone and hid the Core
+            Banking hosts -- the one column a viewer most wants to see.
+            1360px rather than xl(1280): below it the topology column is too
+            narrow to be worth the split, and the full-width stacked layout
+            reads better. */}
+        <div className="relative mt-16 grid gap-8 min-[1360px]:grid-cols-[minmax(0,1fr)_400px] min-[1360px]:items-center">
           <div className="relative rounded-[14px] overflow-hidden border border-white/10 shadow-[0_40px_120px_rgba(0,0,0,.7)] reveal in">
             <div className="flex items-center justify-between px-4 h-9 bg-[#0c0c0c] border-b border-white/10 text-[10px] uppercase tracking-[0.14em] text-white/50">
               <span>CyberHeal / live topology</span>
@@ -120,11 +127,15 @@ function Hero({ sim, scenario, setScenario }) {
               <div className="absolute right-4 top-12"><NodeInspector state={state} id={selected} onClose={() => setSelected(null)} onHeal={actions.heal} /></div>
             )}
           </div>
-          <div className="hidden lg:block absolute right-0 top-14 w-[400px] float" style={{ transform: 'rotate(1.5deg)' }}>
+          {/* A single instance. There used to be a second, breakpoint-hidden copy
+              for narrow screens; both mounted at once, so two typewriter timers
+              ran for one visible card. The inline rotate(1.5deg) that used to be
+              here never rendered either -- .float animates transform, and the
+              keyframes override an inline transform outright. */}
+          <div className="mx-auto w-full max-w-[420px] min-[1360px]:mx-0 min-[1360px]:max-w-none float">
             <ThreatConsoleCard sim={sim} scenario={scenario} setScenario={setScenario} />
           </div>
         </div>
-        <div className="lg:hidden mt-8 max-w-[420px] mx-auto"><ThreatConsoleCard sim={sim} scenario={scenario} setScenario={setScenario} /></div>
 
         <div className="mt-12"><ControlDock sim={sim} scenario={scenario} setScenario={setScenario} /></div>
         <p className="mt-4 text-center text-[12px] text-white/40">
